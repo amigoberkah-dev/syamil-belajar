@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Belajar Bersama Syamil — Matematika & Membaca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+:root{--b:#368c91;--bd:#2b7377;--bl:#eef7f7;--tx:#1e293b;--mt:#94a3b8;--ln:#e2e8f0}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Nunito',sans-serif;background:#f4f9f9;color:var(--tx);min-height:100vh;user-select:none;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+.wrap{max-width:672px;margin:0 auto;padding:12px 16px}
+.hide{display:none!important}
+.card{background:#fff;border:1px solid var(--ln);border-radius:24px;padding:12px}
+.row{display:flex;align-items:center;gap:8px}.sp{justify-content:space-between}.wr{flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:16px;background:#fff;border:1px solid var(--ln);font-weight:900;font-size:14px}
+.btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;border-radius:16px;padding:10px 14px;background:var(--b);color:#fff;font-size:14px;transition:transform .09s}
+.btn:active{transform:translateY(3px)}
+.btn.g{background:#f1f5f9;color:#475569}.btn.w{background:#fff;color:#334155;border:1px solid var(--ln)}
+.btn.r{background:#fff1f2;color:#be123c;border:1px solid #fecdd3}.btn.a{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.sm{font-size:11px;font-weight:800;color:var(--mt)}
+.bar{height:10px;background:#f1f5f9;border-radius:9px;overflow:hidden}.bar>div{display:block;height:100%;background:linear-gradient(90deg,var(--b),#2dd4bf);transition:width .5s;border-radius:9px}
+.banner{background:linear-gradient(90deg,#368c91,#287277);color:#fff;border-radius:16px;padding:10px 14px}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.menu{grid-template-columns:1fr}}
+.mi{display:flex;align-items:center;justify-content:space-between;padding:16px;border-radius:24px;background:#fff;border:2px solid #f1f5f9;cursor:pointer;font-family:inherit;text-align:left;width:100%}
+.mi h2{font-size:17px;font-weight:800}.mi .ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;margin-right:12px}
+.lv{white-space:nowrap;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:900}
+.read{grid-column:1/-1;background:linear-gradient(90deg,#368c91,#276d71);color:#fff;border:0}
+.eq{display:flex;align-items:center;justify-content:center;gap:14px;font-size:clamp(36px,10vw,60px);font-weight:900}
+.ans{min-width:100px;height:72px;padding:0 16px;border-radius:16px;background:var(--bl);border:2px solid var(--b);display:flex;align-items:center;justify-content:center;color:var(--b)}
+.ans.ok{background:#ecfdf5;border-color:#10b981;color:#059669}.ans.no{background:#fff1f2;border-color:#fb7185;color:#e11d48;animation:sh .42s}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:420px;margin:0 auto;width:100%}
+.pad button{height:58px;border-radius:16px;border:1px solid var(--ln);background:#fff;font:900 26px 'Nunito';color:#334155;cursor:pointer}
+.pad button:active{background:var(--bl)}
+.big{min-height:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;position:relative;border:2px solid #f1f5f9}
+.word{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;font-weight:900;letter-spacing:2px}
+.emo{width:96px;height:96px;border-radius:24px;background:#fffbeb;border:2px solid #fef3c7;display:flex;align-items:center;justify-content:center;font-size:60px}
+.opt{padding:16px 8px;border-radius:16px;border:2px solid rgba(54,140,145,.3);background:#fff;color:var(--b);font:900 28px 'Nunito';cursor:pointer}
+.tag{position:absolute;top:10px;right:10px;padding:4px 12px;border-radius:99px;background:#d1fae5;color:#047857;font-weight:900;font-size:13px}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.box{background:#fff;border-radius:24px;max-width:384px;width:100%;padding:24px;text-align:center;display:flex;flex-direction:column;gap:14px;animation:pop .3s both}
+.box input{width:100%;padding:10px 14px;border-radius:16px;border:1px solid var(--ln);font:800 15px 'Nunito';background:#f8fafc}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.stk b{aspect-ratio:1;border-radius:12px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px}.stk b.on{background:#fffbeb;border:1px solid #fde68a;font-size:20px}
+.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-height:55vh;overflow:auto}.sg div{padding:10px;border-radius:16px;background:#fffbeb;border:1px solid #fde68a;font-size:11px;font-weight:800}.sg div.off{background:#f8fafc;border-color:var(--ln);opacity:.65}.sg span{display:block;font-size:30px}
+.dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block}
+.fl{position:fixed;z-index:60;font-weight:900;color:#f59e0b;font-size:20px;pointer-events:none;animation:fs .8s forwards}
+.cf{position:fixed;width:10px;height:10px;border-radius:3px;z-index:99;pointer-events:none;animation:cd 1.9s forwards}
+@keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fs{to{transform:translateY(-68px) scale(1.3);opacity:0}}
+@keyframes cd{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* ---- Level 1–10 Pills & Parent Select ---- */
+.lv-pills{display:flex;flex-wrap:wrap;gap:4px;background:#f1f5f9;padding:4px;border-radius:16px;justify-content:flex-end}
+.lv-pills .lv-badge{padding:4px 8px;font-size:11px;border-radius:11px;min-width:34px;display:inline-flex;align-items:center;justify-content:center;gap:2px;font-weight:800;line-height:1.2;user-select:none;pointer-events:none}
+.lv-pills .lv-cur{background:var(--b);color:#fff;box-shadow:0 1px 3px rgba(54,140,145,.35)}
+.lv-pills .lv-done{background:#dcfce7;color:#047857;border:1px solid #bbf7d0}
+.lv-pills .lv-lock{background:#e2e8f0;color:#94a3b8}
+.pg-sel{padding:6px 10px;border-radius:12px;border:1px solid var(--ln);background:#fff;font:800 12px 'Nunito',sans-serif;color:var(--tx);max-width:210px}
+@media(max-width:560px){.lv-pills{width:100%;justify-content:center}.pg-sel{max-width:170px}}
+
+/* ---- Perapian UI ---- */
+.wrap{padding:14px 16px 28px}
+.card{padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.pill{height:36px;padding:0 12px}
+.mi{box-shadow:0 1px 2px rgba(15,23,42,.04);transition:box-shadow .15s,border-color .15s}
+.mi:hover{border-color:rgba(54,140,145,.5);box-shadow:0 4px 12px rgba(15,23,42,.08)}
+.banner{padding:12px 16px}
+.lnk{background:none;border:0;padding:0;font:800 12px 'Nunito',sans-serif;color:#334155;cursor:pointer;text-align:left}
+.lnk u{color:var(--b);margin-left:4px}
+.stk{grid-template-columns:repeat(12,1fr)!important;gap:6px}
+.stk b{border-radius:10px;background:#eef2f7;border:1px solid #e5eaf1;color:#b6c0cd;font-size:12px}
+.stk b.on{font-size:17px}
+@media(max-width:480px){.stk{grid-template-columns:repeat(6,1fr)!important}}
+#md-parent .box{max-height:92vh;overflow:auto}
+
+/* ---- Mobile friendly ---- */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;touch-action:manipulation}
+.wrap{max-width:720px;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+.wrap>.row.sp:first-child{flex-wrap:wrap}
+.banner .sm{white-space:normal}
+.ov{overflow:auto}
+.box{max-height:92vh;max-height:92dvh;overflow:auto}
+#presets .btn{padding:10px 16px!important;font-size:15px!important}
+@media(min-width:900px){.wrap{max-width:760px}}
+@media(max-width:560px){
+ .wrap{padding:10px 10px calc(20px + env(safe-area-inset-bottom));gap:10px}
+ .pill{height:32px;padding:0 9px;font-size:13px}
+ .card{padding:12px;border-radius:20px}
+ .banner{padding:10px 12px}.banner #h-solved{display:none}
+ .mi{padding:12px}.mi .ic{width:42px;height:42px;font-size:26px;margin-right:10px}.mi h2{font-size:16px}
+ .read h2{font-size:17px!important}
+ .big{min-height:190px}
+ .eq{gap:8px}.ans{min-width:76px;height:60px;padding:0 10px}
+ .pad{gap:6px}.pad button{height:54px;font-size:24px}
+ .opt{font-size:24px;padding:14px 4px}
+ .box{padding:16px}
+}
+@media(max-width:560px) and (max-height:700px){.pad button{height:46px}.big{min-height:150px}}
+</style>
+</head>
+<body>
+<div id="ov-load" class="ov hide"><div class="box"><h2 id="load-t">Memuat progres Syamil dari Cloud...</h2><p class="sm">Menyelaraskan level & bintang antar perangkat</p><button id="skip" class="btn g hide" onclick="$('ov-load').classList.add('hide')">Lanjut tanpa Cloud</button></div></div>
+
+<div class="wrap col">
+ <div class="row sp">
+  <div class="row">
+   <button id="b-back" class="btn w hide" onclick="goHome()">‹ Menu</button>
+   <button id="b-prof" class="btn w" onclick="openProfile()" style="text-align:left;padding:6px 12px">
+    <div style="font-weight:900;font-size:15px">🚀 <span id="h-name">Syamil</span> ✎</div>
+    <div class="sm"><span id="s-dot" class="dot"></span> <span id="s-lbl">Belum sinkron</span></div>
+   </button>
+  </div>
+  <div class="row" style="gap:6px">
+   <span class="pill" style="color:#ea580c">🔥 <span id="h-streak">0</span></span>
+   <span class="pill" style="color:#d97706">⭐ <span id="h-stars">0</span></span>
+   <button class="btn w" id="b-snd" onclick="toggleSound()" style="padding:8px 10px">🔊</button>
+   <button class="btn w" onclick="openParent()" style="padding:8px 10px" title="Pengaturan Orang Tua">⚙️</button>
+  </div>
+ </div>
+
+ <div class="banner row sp">
+  <div><div style="font-weight:800;font-size:14px">💚 Abi – Ummi Sayang Syamil, Semangat ya Belajarnya!</div>
+  <div id="enc" class="sm" style="color:#ccfbf1">Pelan-pelan saja Syamil, setiap langkah kecil itu hebat!</div></div>
+  <span id="h-solved" class="sm" style="color:#fff;white-space:nowrap">0 Soal Selesai</span>
+ </div>
+
+ <div class="card" style="padding:10px 14px">
+  <div class="row sp">
+   <div class="row" style="gap:10px"><span style="font-size:18px">⏱️</span><b id="ss-time" style="font-size:22px;font-variant-numeric:tabular-nums">15:00</b><span id="ss-badge" class="sm">Siap belajar</span></div>
+   <div class="row" style="gap:6px">
+    <button id="b-start" class="btn" style="padding:9px 14px" onclick="openSessPicker()">▶️ Mulai Belajar</button>
+    <button id="b-pause" class="btn a hide" style="padding:9px 14px" title="Jeda / Lanjut" onclick="togglePause()">⏸️</button>
+    <button id="b-fin" class="btn r hide" style="padding:9px 14px" title="Selesai Belajar" onclick="finishSession('manual')">🏁</button>
+   </div>
+  </div>
+  <div class="bar" style="height:6px;margin-top:8px"><div id="ss-bar" style="width:100%"></div></div>
+  <div id="focus" class="row sp hide" style="margin-top:8px;background:#fffbeb;border:1px solid #fcd34d;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;color:#78350f">
+   <span>👀 Sesi sedang berjalan! Yuk kembali fokus ya.</span><button class="btn a" style="padding:4px 10px" onclick="dismissFocus()">Siap!</button>
+  </div>
+ </div>
+
+ <!-- HOME -->
+ <section id="v-home" class="col">
+  <div style="text-align:center"><h1 style="font-size:clamp(22px,6vw,30px);font-weight:800">Halo <span id="h-greet">Syamil</span>! Mau belajar apa sekarang?</h1>
+  <p class="sm" style="font-size:13px">Pilih pelajaran di bawah — setiap 10 soal selesai mendapat 1 stiker piala!</p></div>
+  <div class="menu">
+   <button class="mi" onclick="startMode('add')"><div class="row"><div class="ic" style="background:#eef7f7;color:#368c91">+</div><div><h2>Penjumlahan</h2><div class="sm">Satuan sampai puluhan</div></div></div><span id="lv-add" class="lv" style="background:#eef7f7;color:#368c91">Lv 1</span></button>
+   <button class="mi" onclick="startMode('sub')"><div class="row"><div class="ic" style="background:#fff7ed;color:#f97316">−</div><div><h2>Pengurangan</h2><div class="sm">Hitung mundur bertahap</div></div></div><span id="lv-sub" class="lv" style="background:#fff7ed;color:#ea580c">Lv 1</span></button>
+   <button class="mi" onclick="startMode('mul')"><div class="row"><div class="ic" style="background:#f0f9ff;color:#0284c7">×</div><div><h2>Perkalian</h2><div class="sm">Tabel 1–3 sampai 1–10</div></div></div><span id="lv-mul" class="lv" style="background:#f0f9ff;color:#0284c7">Lv 1</span></button>
+   <button class="mi" onclick="startMode('div')"><div class="row"><div class="ic" style="background:#faf5ff;color:#9333ea">÷</div><div><h2>Pembagian</h2><div class="sm">Pembagian habis tanpa sisa</div></div></div><span id="lv-div" class="lv" style="background:#faf5ff;color:#9333ea">Lv 1</span></button>
+   <button class="mi read" onclick="startMode('read')"><div class="row"><div class="ic" style="background:rgba(255,255,255,.2)">📖</div><div><h2 style="font-size:20px">Belajar Membaca <span id="lv-read" class="lv" style="background:rgba(255,255,255,.2);font-size:11px">Tahap 1</span></h2><div class="sm" style="color:#ccfbf1">Baca & Tandai (murni teks) atau Susun Suku Kata (dengan kartu petunjuk)</div></div></div><b style="font-size:24px">→</b></button>
+  </div>
+  <div class="card"><div class="row sp" style="margin-bottom:8px"><button class="lnk" onclick="openStickers()">🏅 Koleksi Stiker Syamil (10 Soal = 1 Stiker) <u>Lihat Semua</u></button><b id="stk-n" style="color:var(--b);font-size:13px">0 / 12 Stiker</b></div><div id="shelf" class="stk"></div></div>
+ </section>
+
+ <!-- PLAY -->
+ <section id="v-play" class="col hide">
+  <div class="card col" style="gap:10px">
+   <div class="row sp wr">
+    <div class="row"><span id="p-ic" class="pill" style="font-size:18px">+</span><div><b id="p-title">Penjumlahan</b><div id="p-sub" class="sm"></div></div></div>
+    <div id="pills" class="lv-pills"></div>
+   </div>
+   <div class="row"><div class="bar" style="flex:1;height:14px"><div id="prog" style="width:0"></div></div><b id="prog-t" style="font-size:12px">0/10</b>🏆</div>
+  </div>
+
+  <div id="m-math" class="col hide">
+   <div class="card big" style="padding:28px 16px">
+    <span id="m-ok" class="tag hide">✓ Hebat Syamil!</span>
+    <div class="eq"><span id="m-a">3</span><span id="m-op" style="color:var(--b)">+</span><span id="m-b">4</span><span style="color:#cbd5e1">=</span><div id="m-box" class="ans"><span id="m-typed"></span></div></div>
+    <p class="sm">Ketik angkanya — otomatis lanjut ke soal berikutnya jika benar!</p>
+   </div>
+   <div id="pad" class="pad"></div>
+  </div>
+
+  <div id="m-read" class="col hide">
+   <div class="card row" style="padding:6px;gap:6px">
+    <button id="sm-read" class="btn" style="flex:1" onclick="setSub('read')">📖 Baca & Tandai (Teks Murni)</button>
+    <button id="sm-puz" class="btn g" style="flex:1" onclick="setSub('puzzle')">🧩 Susun Suku Kata</button>
+   </div>
+   <div class="card big">
+    <span id="r-ok" class="tag hide">✓ Pintar Sekali!</span>
+    <div id="r-emo" class="emo hide"></div>
+    <div id="r-word" class="word"></div>
+    <p id="r-ins" class="sm"></p>
+   </div>
+   <div class="row"><button class="btn a" style="flex:1;padding:12px" onclick="speakSyl()">🔊 Eja Suku Kata</button><button class="btn" style="flex:1;padding:12px;background:#f0f9ff;color:#075985;border:1px solid #bae6fd" onclick="speakAll()">🗣️ Dengarkan Utuh</button></div>
+   <button id="r-done" class="btn" style="padding:16px;font-size:20px" onclick="doneReading()">Sudah Bisa Baca! ➡️</button>
+   <div id="r-opts" class="hide" style="grid-template-columns:repeat(3,1fr);gap:10px"></div>
+  </div>
+ </section>
+</div>
+
+<!-- MODALS -->
+<div id="md-sess" class="ov hide"><div class="box">
+ <div class="row sp"><h3 style="font-size:19px">⏱️ Mulai Sesi Belajar</h3><button class="btn g" onclick="closeSessPicker()">✕</button></div>
+ <p class="sm" style="font-size:12px">Pilih lama belajar, lalu tekan Mulai.</p>
+ <div id="picker" class="col" style="gap:12px;align-items:center">
+  <div id="presets" class="row wr" style="gap:8px;justify-content:center"></div>
+  <div class="row" style="gap:6px"><span class="sm">Kustom:</span><input id="cust" type="number" min="1" max="90" value="15" oninput="applyCustom()" style="width:72px;padding:6px 8px;border-radius:12px;border:1px solid var(--ln);text-align:center;font:900 14px Nunito"><span class="sm">menit</span></div>
+ </div>
+ <button class="btn" style="padding:14px;font-size:17px" onclick="startSession();$('md-sess').classList.add('hide')">▶️ Mulai Sekarang</button>
+</div></div>
+
+<div id="md-reward" class="ov hide"><div class="box">
+ <div class="emo" style="margin:0 auto"><span id="rw-emo">🏆</span></div>
+ <span class="pill" style="align-self:center;font-size:12px;color:var(--b)">10 Soal Selesai!</span>
+ <h3 id="rw-t" style="font-size:22px">Stiker Baru untuk Syamil!</h3><p id="rw-d" class="sm" style="font-size:13px"></p>
+ <div class="pill" style="align-self:center;color:#d97706;background:#fffbeb">+3 Bintang Bonus ⭐⭐⭐</div>
+ <button class="btn" style="padding:14px;font-size:17px" onclick="closeReward()">Lanjut Belajar! 🚀</button></div></div>
+
+<div id="md-sum" class="ov hide"><div class="box">
+ <div style="font-size:48px">🌟</div><span id="sm-why" class="pill" style="align-self:center;font-size:12px;color:#047857">Sesi Selesai!</span>
+ <h3 style="font-size:22px">Hebat Sekali, <span id="sm-name">Syamil</span>!</h3><p id="sm-msg" class="sm" style="font-size:13px"></p>
+ <div class="row"><div class="card" style="flex:1"><div class="sm">Soal Selesai</div><b id="sm-solved" style="font-size:24px;color:var(--b)">0</b></div><div class="card" style="flex:1;background:#fffbeb"><div class="sm">Bintang Didapat</div><b id="sm-stars" style="font-size:24px;color:#d97706">+0 ⭐</b></div></div>
+ <button class="btn" style="padding:14px" onclick="closeSummary()">Simpan & Kembali Ceria ✨</button></div></div>
+
+<div id="md-stk" class="ov hide"><div class="box" style="max-width:448px">
+ <div class="row sp"><div style="text-align:left"><h3 style="font-size:20px">Koleksi Stiker Syamil</h3><div class="sm">Selesaikan kelipatan 10 soal untuk membuka stiker baru</div></div><button class="btn g" onclick="closeStickers()">✕</button></div>
+ <div id="sg" class="sg"></div><button class="btn" onclick="closeStickers()">Tutup</button></div></div>
+
+<div id="md-prof" class="ov hide"><div class="box" style="text-align:left">
+ <div class="row sp"><h3 style="font-size:20px">Profil & Sinkronisasi</h3><button class="btn g" onclick="closeProfile()">✕</button></div>
+ <p class="sm" style="font-size:12px">Level (+, −, ×, ÷ dan Membaca) diselaraskan otomatis ke Cloud agar sama di semua HP & tablet.</p>
+ <div><label class="sm">ID Profil (huruf kecil tanpa spasi)</label><input id="in-id" placeholder="syamil"></div>
+ <div><label class="sm">Nama Panggilan Anak</label><input id="in-name" placeholder="Syamil"></div>
+ <div class="row"><button class="btn g" style="flex:1" onclick="closeProfile()">Batal</button><button class="btn" style="flex:1" onclick="saveProfile()">Simpan & Muat</button></div>
+ <div style="border-top:1px solid #f1f5f9;padding-top:12px">
+  <div id="rs-box" class="hide col" style="background:#fff1f2;border:1px solid #fecdd3;border-radius:16px;padding:12px;gap:8px;margin-bottom:8px">
+   <b style="font-size:12px;color:#9f1239">Yakin ingin mengulang semua level & bintang ke awal (Level 1, 0 Bintang) di perangkat ini dan Cloud?</b>
+   <div class="row"><button class="btn w" style="flex:1;padding:8px" onclick="cancelReset()">Batal</button><button class="btn" style="flex:1;padding:8px;background:#e11d48" onclick="doReset()">Ya, Reset Semua</button></div></div>
+  <button id="rs-btn" class="btn r" style="width:100%" onclick="askReset()">Reset Progres ke Level 1</button></div>
+</div></div>
+
+<div id="md-parent" class="ov hide"><div class="box" style="text-align:left">
+ <div class="row sp"><h3 style="font-size:20px">⚙️ Pengaturan Orang Tua</h3><button class="btn g" onclick="closeParent()">✕</button></div>
+ <div id="pg-gate" class="col" style="gap:10px">
+  <label class="sm">Masukkan PIN (bawaan: 1234)</label>
+  <input id="pg-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN">
+  <div id="pg-err" class="sm hide" style="color:#e11d48">PIN salah, coba lagi.</div>
+  <button class="btn" onclick="checkPin()">Buka Pengaturan</button>
+ </div>
+ <div id="pg-set" class="col hide" style="gap:10px">
+  <div class="row sp" style="background:#f8fafc;border:1px solid var(--ln);border-radius:16px;padding:10px 12px">
+   <div><b style="font-size:13px">☁️ Sinkronisasi Cloud</b><div id="sync-msg" class="sm">Belum sinkron — tekan tombol di kanan</div></div>
+   <button id="b-sync-set" class="btn g" style="padding:6px 10px;font-size:12px;white-space:nowrap" onclick="manualSync()">⟳ Sinkronkan</button>
+  </div>
+  <p class="sm" style="font-size:12px">Ubah level kuis. Jumlah soal selesai & stiker dihitung otomatis dari level (1 kenaikan level = 5 jawaban benar). Berlaku di semua HP.</p>
+  <div id="pg-rows" class="col" style="gap:8px"></div>
+  <label class="row sm" style="gap:6px;font-size:12px"><input id="pl-down" type="checkbox" style="width:auto" onchange="updatePreview()"> Selaraskan stiker ke level ini (boleh menurunkan)</label>
+  <div id="pl-prev" class="card" style="background:#fffbeb;font-size:13px;font-weight:800;color:#92400e"></div>
+  <div><label class="sm">PIN baru (opsional, 4–8 angka)</label><input id="pl-newpin" type="password" inputmode="numeric" maxlength="8" placeholder="Kosongkan jika tidak diganti"></div>
+  <button class="btn" style="padding:14px" onclick="saveParent()">Simpan & Sinkronkan</button>
+ </div>
+</div></div>
+
+<script>
+const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxe_45HznXpDhpGs6SMPJoBLUEyjTkwkLHAB6l2OPBCVSH7cCXv0zw6cbva0BlcNERR/exec";
+const LS_KEY="syamil_belajar_cloud_v6";
+const MAX_LEVEL=10, GOAL=10, ADV_MS=800, STREAK_UP=5, MIN_M=1, MAX_M=90, DEF_M=15;
+const NOTES=["Pelan-pelan saja Syamil, setiap langkah kecil itu hebat!","Fokus sebentar lalu istirahat—otak cerdas makin kuat!","Salah ketik itu biasa, coba lagi pasti bisa!","Satu demi satu soal ditaklukkan, keren banget Syamil!"];
+const STICKERS=[["🦁","Singa Pemberani"],["🚀","Roket Luar Angkasa"],["🦖","Dino Sahabat"],["🚂","Kereta Cepat"],["🐬","Lumba-lumba Pintar"],["🚁","Helikopter"],["🐼","Panda Lucu"],["🛸","Pesawat UFO"],["🦒","Jerapah Tinggi"],["🏎️","Mobil Balap"],["🦉","Burung Hantu Bijak"],["🏆","Piala Juara Syamil"]];
+const BANK={
+1:[["📘",[["bu","ku"]]],["⚽",[["bo","la"]]],["👀",[["ma","ta"]]],["🍞",[["ro","ti"]]],["🐄",[["sa","pi"]]],["🦷",[["gi","gi"]]],["🐴",[["ku","da"]]],["🧢",[["to","pi"]]],["🪑",[["me","ja"]]],["👕",[["ba","ju"]]]],
+2:[["🏠",[["ru","mah"]]],["🛏️",[["ka","sur"]]],["🚗",[["mo","bil"]]],["🎈",[["ba","lon"]]],["🚢",[["ka","pal"]]],["🍊",[["je","ruk"]]],["🍌",[["pi","sang"]]],["🥛",[["ge","las"]]],["✏️",[["pen","sil"]]],["📄",[["ker","tas"]]]],
+3:[["🌸",[["bu","nga"]]],["🐱",[["ku","cing"]]],["🎤",[["nya","nyi"]]],["🍌",[["pi","sang"]]],["🦁",[["si","nga"]]],["🌈",[["pe","la","ngi"]]],["☂️",[["pa","yung"]]],["✋",[["ta","ngan"]]],["🐰",[["ke","lin","ci"]]],["🦟",[["nya","muk"]]]],
+4:[["🍞",[["i","bu"],["be","li"],["ro","ti"],["ba","ru"]]],["🥛",[["a","dik"],["su","ka"],["mi","num"],["su","su"]]],["⚽",[["bo","la"],["me","rah"],["di"],["me","ja"]]],["🐱",[["ku","cing"],["ti","dur"],["di"],["kur","si"]]],["📘",[["sya","mil"],["ra","jin"],["ba","ca"],["bu","ku"]]]],
+5:[["👨‍👩‍👦",[["ke","lu","ar","ga"]]],["🏫",[["se","ko","lah"]]],["📚",[["per","pus","ta","ka","an"]]],["🛝",[["ber","ma","in"]]],["📖",[["mem","ba","ca"]]],["✍️",[["me","nu","lis"]]],["🧭",[["pe","tu","a","lang"]]],["🧼",[["ke","ber","si","han"]]]],
+6:[["🤝",[["mem","ban","tu"]]],["🔥",[["ber","se","man","gat"]]],["😊",[["ter","se","nyum"]]],["🚆",[["per","ja","la","nan"]]],["💡",[["ke","pan","dai","an"]]],["👫",[["ber","sa","ha","bat"]]],["👀",[["mem","per","ha","ti","kan"]]],["💪",[["ke","se","ha","tan"]]]],
+7:[["🌱",[["sya","mil"],["me","nyi","ram"],["bu","nga"],["di"],["ta","man"]]],["🌅",[["ma","ta","ha","ri"],["pa","gi"],["ber","si","nar"],["ce","rah"]]],["🐦",[["bu","rung"],["ke","cil"],["ter","bang"],["di"],["a","wan"]]],["🧹",[["a","dik"],["mem","ban","tu"],["i","bu"],["me","nya","pu"]]],["🚴",[["ka","kak"],["ber","se","pe","da"],["pa","gi"],["ha","ri"]]]],
+8:[["🦷",[["sya","mil"],["meng","go","sok"],["gi","gi"],["se","be","lum"],["ti","dur"]]],["☔",[["ki","ta"],["mem","ba","wa"],["pa","yung"],["ka","re","na"],["hu","jan"]]],["🧼",[["cu","ci"],["ta","ngan"],["se","te","lah"],["ber","ma","in"],["bo","la"]]],["📖",[["ra","jin"],["mem","ba","ca"],["a","gar"],["il","mu"],["ber","tam","bah"]]],["🥛",[["mi","num"],["a","ir"],["pu","tih"],["su","pa","ya"],["se","hat"]]]],
+9:[["☀️",[["ma","ta","ha","ri"],["mem","be","ri"],["ca","ha","ya"],["dan"],["pa","nas"],["ba","gi"],["bu","mi"]]],["🌿",[["tum","bu","han"],["bu","tuh"],["a","ir"],["dan"],["si","nar"],["un","tuk"],["tum","buh"]]],["🐬",[["lum","ba"],["lum","ba"],["a","da","lah"],["he","wan"],["laut"],["yang"],["cer","das"]]],["🌍",[["pla","net"],["bu","mi"],["ber","pu","tar"],["me","nge","li","li","ngi"],["ma","ta","ha","ri"]]],["🐝",[["le","bah"],["ma","du"],["hing","gap"],["di"],["bu","nga"],["meng","am","bil"],["nek","tar"]]]],
+10:[["🌟",[["sya","mil"],["be","la","jar"],["de","ngan"],["te","kun"],["se","ti","ap"],["ha","ri"],["ta","npa"],["me","nye","rah"]]],["🤲",[["a","bi"],["dan"],["um","mi"],["se","la","lu"],["men","do","a","kan"],["sya","mil"],["ja","di"],["a","nak"],["sa","leh"]]],["💎",[["ke","ju","ju","ran"],["dan"],["ke","ba","i","kan"],["ha","ti"],["mem","bu","at"],["hi","dup"],["le","bih"],["in","dah"]]],["🚀",[["se","ti","ap"],["lang","kah"],["ke","cil"],["ha","ri"],["i","ni"],["mem","ba","wa"],["sya","mil"],["ke","ci","ta","ci","ta"]]],["🌈",[["sya","mil"],["ber","syu","kur"],["ka","re","na"],["ha","ri"],["i","ni"],["bi","sa"],["mem","ba","ca"],["lan","car"]]]]
+};
+const POOL=["ba","bi","bu","be","bo","ca","ci","cu","da","di","ka","ki","ku","ke","ko","la","li","lu","ma","mi","mu","na","ni","nu","pa","pi","pu","ra","ri","ru","ro","sa","si","su","ta","ti","tu","nga","ngi","nya","nyi","rung","kang","mem","ber","ter","per","kan"];
+const RSTAGE={
+1:"Tahap 1 • Suku Kata Terbuka (KVKV)",
+2:"Tahap 2 • Suku Kata Tertutup (KVK)",
+3:"Tahap 3 • Diftong & Gabungan Konsonan (ng, ny)",
+4:"Tahap 4 • Kalimat Pendek (3–4 Kata)",
+5:"Tahap 5 • Kata 3–4 Suku Kata & Imbuhan Awal",
+6:"Tahap 6 • Kata Berimbuhan Lengkap",
+7:"Tahap 7 • Kalimat Deskriptif (5–6 Kata)",
+8:"Tahap 8 • Kalimat Sebab-Akibat & Waktu",
+9:"Tahap 9 • Fakta Sains & Alam Sederhana",
+10:"Tahap 10 • Cerita Mini & Nasihat"
+};
+const MDESC={
+add:[
+"Satuan (1–9, Hasil Maks 10)",
+"Satuan ke Puluhan (misal 8 + 7)",
+"Puluhan Tanpa Menyimpan (misal 24 + 13)",
+"Puluhan dengan Menyimpan (misal 48 + 27)",
+"Puluhan Besar (50–99 + 15–49)",
+"Ratusan + Puluhan Sederhana (misal 120 + 35)",
+"Ratusan + Puluhan Menyimpan (misal 148 + 67)",
+"Ratusan + Ratusan Tanpa Menyimpan",
+"Ratusan + Ratusan dengan Menyimpan",
+"Ratusan Menantang (400–899 + 125–499)"
+],
+sub:[
+"Satuan (1–9, Hasil Positif)",
+"Belasan dikurangi Satuan (misal 15 − 6)",
+"Puluhan Tanpa Meminjam (misal 35 − 12)",
+"Puluhan dengan Meminjam (misal 62 − 28)",
+"Puluhan Besar (70–99 − 25–68)",
+"Ratusan − Puluhan Sederhana (misal 165 − 32)",
+"Ratusan − Puluhan Meminjam (misal 142 − 68)",
+"Ratusan − Ratusan Tanpa Meminjam",
+"Ratusan − Ratusan dengan Meminjam",
+"Ratusan Menantang (600–999 − 145–489)"
+],
+mul:[
+"Tabel Perkalian 1–3",
+"Tabel Perkalian 1–5",
+"Tabel Perkalian 1–8",
+"Tabel Perkalian 1–10",
+"Tabel Perkalian Fokus 6–10",
+"Perkalian 11–12 × 2–9",
+"Puluhan Ringan (13–19) × 2–5",
+"Puluhan Sedang (15–25) × 3–6",
+"Puluhan Mahir (20–35) × 4–8",
+"Puluhan Tinggi (25–49) × 6–9"
+],
+div:[
+"Pembagian Tabel 1–3 (Habis)",
+"Pembagian Tabel 1–5 (Habis)",
+"Pembagian Tabel 1–8 (Habis)",
+"Pembagian Tabel 1–10 (Habis)",
+"Pembagian Fokus 6–10 (Habis)",
+"Pembagian Tabel 11–12 (Habis)",
+"Pembagian Puluhan Ringan (÷ 2–5)",
+"Pembagian Puluhan Sedang (÷ 3–6)",
+"Pembagian Puluhan Mahir (÷ 4–8)",
+"Pembagian Puluhan Tinggi (÷ 6–9)"
+]};
+const MODES={add:["Penjumlahan","+"],sub:["Pengurangan","−"],mul:["Perkalian","×"],div:["Pembagian","÷"],read:["Belajar Membaca","📖"]};
+const PAL=["#368c91","#e67e22","#2563eb","#059669"];
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+
+let state={user_id:"syamil",nama_anak:"Syamil",stars:0,level_add:1,level_sub:1,level_mul:1,level_div:1,read_level:1,streak:0,total_solved:0,sound_enabled:true,read_cursor:{1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0,10:0},session_duration_minutes:DEF_M,pending_sync:false,parent_pin:"1234"};
+let lastFetchOk=false;
+function syncMsg(t){const e=document.getElementById("sync-msg");if(e)e.textContent=t}
+let isCloudReady=false,syncTimer=null,pushInFlight=false,pushAgain=false,forceOverride=false,forceReset=false,forceTotal=false,changeVersion=0;
+let sess={status:"idle",dur:DEF_M*60,left:DEF_M*60,solved:0,stars:0},sessId=null,encIdx=0;
+let mode=null,sub="read",cleanStreak=0,Q={},card=null,target=null,rLocked=false,afterReward=null;
+
+const clamp=v=>{const n=Number(v);return isNaN(n)?1:Math.min(MAX_LEVEL,Math.max(1,Math.round(n)))};
+const getLvl=m=>m==="read"?state.read_level:state["level_"+m];
+const setLvl=(m,l)=>{state[m==="read"?"read_level":"level_"+m]=clamp(l)};
+
+/* ---------- Penyimpanan lokal ---------- */
+function loadLocal(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);state={...state,...p,level_add:clamp(p.level_add),level_sub:clamp(p.level_sub),level_mul:clamp(p.level_mul),level_div:clamp(p.level_div),read_level:clamp(p.read_level),read_cursor:{...state.read_cursor,...(p.read_cursor||{})}}}}catch(e){}refresh()}
+function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}refresh()}
+function setSync(s,t){$("s-lbl").textContent=t;$("s-dot").style.background={syncing:"#fbbf24",synced:"#10b981",offline:"#94a3b8"}[s]||"#fb7185"}
+
+/* ---------- Sinkronisasi Cloud ---------- */
+function fetchT(url,o,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+
+async function fetchFromCloud(opt={showOverlay:false,replaceLocal:false}){
+  lastFetchOk=false;
+  if(opt.showOverlay){$("load-t").textContent=`Memuat progres ${state.nama_anak||"Syamil"} dari Cloud...`;$("ov-load").classList.remove("hide");clearTimeout(window._skipT);$("skip").classList.add("hide");window._skipT=setTimeout(()=>$("skip").classList.remove("hide"),5000)}
+  if(!navigator.onLine){setSync("offline","Mode Offline");clearTimeout(window._skipT);$("ov-load").classList.add("hide");return}
+  setSync("syncing","Memuat...");
+  try{
+    const url=`${APPS_SCRIPT_URL}?action=get&user_id=${encodeURIComponent(state.user_id)}&nama_anak=${encodeURIComponent(state.nama_anak)}&t=${Date.now()}`;
+    const json=await (await fetchT(url,{method:"GET",cache:"no-store"})).json();
+    if(json.status==="success"&&json.data){
+      const d=json.data;
+      const cloud={stars:Math.max(0,Number(d.stars)||0),streak:Math.max(0,Number(d.streak)||0),total_solved:Math.max(0,Number(d.total_solved)||0),level_add:clamp(d.level_add),level_sub:clamp(d.level_sub),level_mul:clamp(d.level_mul),level_div:clamp(d.level_div),read_level:clamp(d.read_level)};
+      if(d.nama_anak&&String(d.nama_anak).trim())state.nama_anak=String(d.nama_anak).trim();
+      if(forceReset||forceOverride||forceTotal){lastFetchOk=true;isCloudReady=true;await pushToCloud(false);return}
+      const keep=state.pending_sync&&!opt.replaceLocal;
+      Object.keys(cloud).forEach(k=>{state[k]=keep?Math.max(state[k]||0,cloud[k]):cloud[k]});
+      lastFetchOk=true;isCloudReady=true;saveLocal();setSync("synced","Tersinkron");
+      if(keep)await pushToCloud(false);
+    }else if(json.status==="not_found"){lastFetchOk=true;isCloudReady=true;await pushToCloud(false)}
+    else{setSync("error","Gagal memuat");syncMsg("⚠️ Server membalas: "+(json.message||json.status))}
+  }catch(e){setSync("offline","Tersimpan Lokal");syncMsg("⚠️ Gagal: "+(e.name==="AbortError"?"waktu habis (15 dtk)":e.message))}
+  finally{clearTimeout(window._skipT);$("ov-load").classList.add("hide");if(mode){pills();subtitle()}}
+}
+
+async function pushToCloud(isReset=false){
+  if(isReset){forceReset=true;forceOverride=true}
+  if(!isCloudReady&&!isReset)return;
+  if(!navigator.onLine){setSync("offline","Mode Offline");return}
+  if(pushInFlight){pushAgain=true;return}
+  pushInFlight=true;
+  const dR=forceReset,dO=forceOverride,dT=forceTotal;forceReset=false;forceOverride=false;forceTotal=false;
+  const v0=changeVersion;setSync("syncing","Menyimpan...");
+  try{
+    const body={action:"save",user_id:state.user_id,nama_anak:state.nama_anak,stars:state.stars,
+      math_level:Math.max(state.level_add,state.level_sub,state.level_mul,state.level_div),
+      level_add:state.level_add,level_sub:state.level_sub,level_mul:state.level_mul,level_div:state.level_div,
+      read_level:state.read_level,streak:state.streak,total_solved:state.total_solved,set_levels:dO,set_total:dT,reset:dR};
+    const json=await (await fetchT(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})).json();
+    if(json.status==="success"){
+      if(changeVersion===v0){state.pending_sync=false;try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
+      setSync("synced","Tersinkron");
+    }else{forceReset=forceReset||dR;forceOverride=forceOverride||dO;forceTotal=forceTotal||dT;setSync("offline","Tersimpan Lokal")}
+  }catch(e){forceReset=forceReset||dR;forceOverride=forceOverride||dO;forceTotal=forceTotal||dT;setSync("offline","Tersimpan Lokal")}
+  finally{pushInFlight=false;if(pushAgain){pushAgain=false;pushToCloud(false)}}
+}
+
+function scheduleCloudSave(now=false){
+  state.pending_sync=true;changeVersion++;saveLocal();
+  if(!isCloudReady)return;
+  clearTimeout(syncTimer);
+  if(now)pushToCloud(false);else syncTimer=setTimeout(()=>pushToCloud(false),700);
+}
+async function manualSync(){
+  click();syncMsg("⏳ Menyinkronkan...");
+  ["b-sync-set"].forEach(i=>{if($(i))$(i).disabled=true});
+  await fetchFromCloud({showOverlay:false,replaceLocal:false});
+  await pushToCloud(false);
+  ["b-sync-set"].forEach(i=>{if($(i))$(i).disabled=false});
+  if(lastFetchOk)syncMsg("✅ Tersinkron pukul "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+  refresh();
+}
+window.addEventListener("online",()=>{if(isCloudReady)fetchFromCloud({showOverlay:false,replaceLocal:false})});
+
+/* ---------- Suara ---------- */
+let AC=null;
+function beep(f,type,dur,delay=0,g=.16){
+  if(!state.sound_enabled)return;
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}
+  if(!AC)return;if(AC.state==="suspended")AC.resume();
+  const o=AC.createOscillator(),gn=AC.createGain(),t=AC.currentTime+delay;
+  o.type=type;o.frequency.setValueAtTime(f,t);
+  gn.gain.setValueAtTime(.001,t);gn.gain.exponentialRampToValueAtTime(g,t+.015);gn.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(gn);gn.connect(AC.destination);o.start(t);o.stop(t+dur+.02);
+}
+const click=()=>beep(540,"sine",.055,0,.08);
+const cling=()=>{beep(587.33,"triangle",.13,0,.2);beep(783.99,"triangle",.14,.07,.22);beep(1046.5,"sine",.28,.14,.24)};
+const oops=()=>{beep(240,"sine",.15,0,.13);beep(195,"sine",.2,.11,.13)};
+const fanfare=()=>[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>beep(f,"triangle",.2,i*.09,.2));
+const softEnd=()=>{beep(659.25,"sine",.22,0,.14);beep(783.99,"sine",.24,.14,.14);beep(1046.5,"sine",.36,.28,.15)};
+function toggleSound(){state.sound_enabled=!state.sound_enabled;saveLocal();if(state.sound_enabled)click()}
+function idVoice(){return "speechSynthesis" in window?(speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().includes("id"))||null):null}
+function say(text,rate=.86,pitch=1.05){if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(text);u.lang="id-ID";u.rate=rate;u.pitch=pitch;const v=idVoice();if(v)u.voice=v;speechSynthesis.speak(u)}
+if("speechSynthesis" in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+
+/* ---------- Sesi belajar & timer ---------- */
+const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function paintSess(){
+  $("ss-time").textContent=mmss(sess.left);
+  $("ss-bar").style.width=(sess.dur?Math.max(0,Math.min(100,sess.left/sess.dur*100)):0)+"%";
+  const r=sess.status==="running",p=sess.status==="paused";
+  $("ss-badge").textContent=r?"Sesi berjalan":p?"Dijeda":"Siap belajar";
+  $("b-start").classList.toggle("hide",r||p);
+  $("b-pause").classList.toggle("hide",!(r||p));
+  $("b-fin").classList.toggle("hide",!(r||p));
+  $("b-pause").textContent=p?"▶️":"⏸️";
+  $("b-pause").title=p?"Lanjut":"Jeda";
+}
+function paintPresets(){
+  document.querySelectorAll("#presets .btn").forEach(b=>{
+    const on=Number(b.dataset.d)===state.session_duration_minutes;
+    b.className="btn "+(on?"":"g");
+  });
+}
+function openSessPicker(){click();$("cust").value=state.session_duration_minutes;paintPresets();$("md-sess").classList.remove("hide")}
+function closeSessPicker(){click();$("md-sess").classList.add("hide")}
+function setMins(m){
+  if(sess.status==="running")return;
+  const c=Math.min(MAX_M,Math.max(MIN_M,Math.round(Number(m)||DEF_M)));
+  state.session_duration_minutes=c;sess.dur=sess.left=c*60;
+  if($("cust")&&Number($("cust").value)!==c)$("cust").value=c;
+  paintPresets();saveLocal();paintSess();
+}
+const applyCustom=()=>{const v=parseInt($("cust").value,10);if(!isNaN(v))setMins(v)};
+const stopTick=()=>{clearInterval(sessId);sessId=null};
+function runTick(){
+  stopTick();
+  sessId=setInterval(()=>{if(sess.status!=="running")return;sess.left--;paintSess();if(sess.left<=0)finishSession("timeout")},1000);
+}
+function startSession(){click();applyCustom();if(sess.left<=0)sess.left=sess.dur;sess.status="running";sess.solved=0;sess.stars=0;$("focus").classList.add("hide");paintSess();runTick()}
+function togglePause(){
+  click();
+  if(sess.status==="running"){sess.status="paused";stopTick();paintSess()}
+  else if(sess.status==="paused"){if(sess.left<=0)sess.left=sess.dur;sess.status="running";$("focus").classList.add("hide");paintSess();runTick()}
+}
+async function finishSession(why){
+  stopTick();const n=sess.solved,st=sess.stars,up=why==="timeout";
+  sess.status="idle";sess.left=sess.dur;$("focus").classList.add("hide");paintSess();
+  softEnd();if(state.sound_enabled){try{speechSynthesis.cancel()}catch(e){}say(up?`Waktu sesi belajar ${state.nama_anak} sudah selesai. Hebat sekali, Abi dan Ummi sayang ${state.nama_anak}!`:`Sesi belajar ${state.nama_anak} sudah selesai. Kerja bagus hari ini!`,.92,1.08)}
+  clearTimeout(syncTimer);saveLocal();await pushToCloud(false);
+  $("sm-name").textContent=state.nama_anak;$("sm-why").textContent=up?"⏰ Waktu Sesi Habis!":"🏁 Sesi Belajar Selesai!";
+  $("sm-msg").textContent=n>0?`MasyaAllah, ${state.nama_anak} hebat! Abi & Ummi sayang ${state.nama_anak} banget.`:`Terima kasih sudah membuka ruang belajar ${state.nama_anak}. Yuk coba lagi saat siap!`;
+  $("sm-solved").textContent=n;$("sm-stars").textContent="+"+st+" ⭐";$("md-sum").classList.remove("hide");
+}
+function closeSummary(){click();$("md-sum").classList.add("hide");sess.solved=0;sess.stars=0}
+const remind=()=>{if(sess.status==="running")$("focus").classList.remove("hide")};
+const dismissFocus=()=>$("focus").classList.add("hide");
+document.addEventListener("visibilitychange",()=>{if(document.hidden){remind();if(isCloudReady){clearTimeout(syncTimer);pushToCloud(false)}}});
+window.addEventListener("blur",remind);
+setInterval(()=>{encIdx=(encIdx+1)%NOTES.length;$("enc").textContent=NOTES[encIdx]},8000);
+
+/* ---------- UI & stiker ---------- */
+function refresh(){
+  const nm=state.nama_anak||"Syamil";
+  $("h-name").textContent=nm;$("h-greet").textContent=nm;$("h-stars").textContent=state.stars;$("h-streak").textContent=state.streak;
+  $("h-solved").textContent=state.total_solved+" Soal Selesai";$("b-snd").textContent=state.sound_enabled?"🔊":"🔇";
+  ["add","sub","mul","div"].forEach(m=>$("lv-"+m).textContent="Lv "+state["level_"+m]);
+  $("lv-read").textContent="Tahap "+state.read_level;
+  const un=Math.min(STICKERS.length,Math.floor(state.total_solved/GOAL));
+  $("stk-n").textContent=`${un} / ${STICKERS.length} Stiker`;
+  $("shelf").innerHTML=STICKERS.map(([em,t],i)=>i<un?`<b class="on" title="${t}" onclick="openStickers()">${em}</b>`:`<b title="Selesaikan ${(i+1)*10} soal">${i+1}</b>`).join("");
+  const p=state.total_solved%GOAL;$("prog").style.width=(p/GOAL*100)+"%";$("prog-t").textContent=`${p}/${GOAL}`;
+}
+function openStickers(){
+  click();const un=Math.min(STICKERS.length,Math.floor(state.total_solved/GOAL));
+  $("sg").innerHTML=STICKERS.map(([em,t],i)=>i<un?`<div><span>${em}</span>${t}</div>`:`<div class="off"><span>🔒</span>${(i+1)*10} Soal</div>`).join("");
+  $("md-stk").classList.remove("hide");
+}
+const closeStickers=()=>{click();$("md-stk").classList.add("hide")};
+
+/* ---------- Navigasi ---------- */
+function goHome(){
+  click();try{speechSynthesis.cancel()}catch(e){}mode=null;
+  $("v-play").classList.add("hide");$("v-home").classList.remove("hide");
+  $("b-back").classList.add("hide");$("b-prof").classList.remove("hide");refresh();
+}
+function startMode(m){
+  click();mode=m;cleanStreak=0;$("b-prof").classList.add("hide");$("b-back").classList.remove("hide");
+  $("v-home").classList.add("hide");$("v-play").classList.remove("hide");
+  $("p-ic").textContent=MODES[m][1];$("p-title").textContent=MODES[m][0];
+  pills();subtitle();
+  const isR=m==="read";$("m-math").classList.toggle("hide",isR);$("m-read").classList.toggle("hide",!isR);
+  isR?nextCard():nextMath();
+}
+function pills(){
+  const cur=getLvl(mode);
+  const items=Array.from({length:MAX_LEVEL},(_,i)=>i+1);
+  const el=$("pills");
+  el.setAttribute("aria-label","Indikator progres level (hanya naik otomatis saat menyelesaikan kuis)");
+  el.innerHTML=items.map(l=>{
+    const pref=mode==="read"?"T":"L";
+    if(l===cur){
+      return `<span class="lv-badge lv-cur" aria-current="step" title="Level aktif saat ini">${pref}${l}</span>`;
+    }
+    if(l<cur){
+      return `<span class="lv-badge lv-done" title="Level sudah terlewati">✓${pref}${l}</span>`;
+    }
+    return `<span class="lv-badge lv-lock" aria-disabled="true" title="Terkunci — selesaikan kuis untuk naik level">🔒${pref}${l}</span>`;
+  }).join("");
+}
+const subtitle=()=>{$("p-sub").textContent=mode==="read"?RSTAGE[state.read_level]:`Level ${getLvl(mode)} • ${MDESC[mode][getLvl(mode)-1]}`};
+
+/* ---------- Matematika ---------- */
+(function buildPad(){
+  const keys=["1","2","3","4","5","6","7","8","9","Ulang","0","⌫"];
+  $("pad").innerHTML=keys.map(k=>k==="Ulang"?`<button onclick="clrMath()" style="background:#f1f5f9;color:#64748b;font-size:15px;font-weight:800">Ulang</button>`:k==="⌫"?`<button onclick="delMath()" style="background:#fff1f2;color:#e11d48" aria-label="Hapus">⌫</button>`:`<button onclick="tapDigit('${k}')">${k}</button>`).join("");
+})();
+
+function genMath(m,l){
+  let a=1,b=1,ans=2;
+  if(m==="add"){
+    if(l===1){a=rnd(1,9);b=rnd(1,10-a)}
+    else if(l===2){a=rnd(6,12);b=rnd(4,9)}
+    else if(l===3){const a1=rnd(1,4),a0=rnd(1,5),b1=rnd(1,4),b0=rnd(1,9-a0);a=a1*10+a0;b=b1*10+b0}
+    else if(l===4){const a1=rnd(2,5),a0=rnd(5,9),b1=rnd(1,3),b0=rnd(10-a0,9);a=a1*10+a0;b=b1*10+b0}
+    else if(l===5){a=rnd(50,99);b=rnd(15,49)}
+    else if(l===6){const h=rnd(1,4),a1=rnd(1,4),a0=rnd(0,5),b1=rnd(1,4),b0=rnd(1,9-a0);a=h*100+a1*10+a0;b=b1*10+b0}
+    else if(l===7){a=rnd(115,485);b=rnd(28,89)}
+    else if(l===8){const a2=rnd(1,4),a1=rnd(1,4),a0=rnd(1,5),b2=rnd(1,4),b1=rnd(1,9-a1),b0=rnd(1,9-a0);a=a2*100+a1*10+a0;b=b2*100+b1*10+b0}
+    else if(l===9){a=rnd(165,489);b=rnd(145,478)}
+    else{a=rnd(400,899);b=rnd(125,499)}
+    ans=a+b;
+  }else if(m==="sub"){
+    if(l===1){a=rnd(2,9);b=rnd(1,a-1)}
+    else if(l===2){a=rnd(11,18);b=rnd(3,9)}
+    else if(l===3){const a1=rnd(3,7),a0=rnd(4,9),b1=rnd(1,a1-1),b0=rnd(1,a0);a=a1*10+a0;b=b1*10+b0}
+    else if(l===4){const a1=rnd(4,8),a0=rnd(0,5),b1=rnd(1,a1-2),b0=rnd(a0+1,9);a=a1*10+a0;b=b1*10+b0}
+    else if(l===5){a=rnd(70,99);b=rnd(25,68)}
+    else if(l===6){const h=rnd(1,4),a1=rnd(5,9),a0=rnd(4,9),b1=rnd(1,4),b0=rnd(1,a0);a=h*100+a1*10+a0;b=b1*10+b0}
+    else if(l===7){a=rnd(120,450);b=rnd(36,89)}
+    else if(l===8){const a2=rnd(4,8),a1=rnd(4,9),a0=rnd(4,9),b2=rnd(1,a2-1),b1=rnd(1,a1),b0=rnd(1,a0);a=a2*100+a1*10+a0;b=b2*100+b1*10+b0}
+    else if(l===9){a=rnd(410,850);b=rnd(145,389)}
+    else{a=rnd(600,999);b=rnd(145,489)}
+    ans=a-b;
+  }else if(m==="mul"){
+    if(l===1){a=rnd(1,3);b=rnd(1,3)}
+    else if(l===2){a=rnd(1,5);b=rnd(2,5)}
+    else if(l===3){a=rnd(2,8);b=rnd(2,8)}
+    else if(l===4){a=rnd(3,10);b=rnd(3,10)}
+    else if(l===5){a=rnd(6,10);b=rnd(6,10)}
+    else if(l===6){a=rnd(11,12);b=rnd(2,9)}
+    else if(l===7){a=rnd(13,19);b=rnd(2,5)}
+    else if(l===8){a=rnd(15,25);b=rnd(3,6)}
+    else if(l===9){a=rnd(20,35);b=rnd(4,8)}
+    else{a=rnd(25,49);b=rnd(6,9)}
+    ans=a*b;
+  }else{
+    let d=2,q=2;
+    if(l===1){d=rnd(1,3);q=rnd(1,5)}
+    else if(l===2){d=rnd(2,5);q=rnd(2,6)}
+    else if(l===3){d=rnd(2,8);q=rnd(2,8)}
+    else if(l===4){d=rnd(2,10);q=rnd(2,10)}
+    else if(l===5){d=rnd(6,10);q=rnd(3,10)}
+    else if(l===6){d=rnd(3,12);q=rnd(4,12)}
+    else if(l===7){d=rnd(2,5);q=rnd(11,18)}
+    else if(l===8){d=rnd(3,6);q=rnd(12,22)}
+    else if(l===9){d=rnd(4,8);q=rnd(15,28)}
+    else{d=rnd(6,9);q=rnd(18,35)}
+    a=d*q;b=d;ans=q;
+  }
+  return {a,b,op:MODES[m][1],ans};
+}
+function nextMath(){
+  let q=genMath(mode,getLvl(mode));
+  if(q.a===Q.a&&q.b===Q.b&&q.op===Q.op)q=genMath(mode,getLvl(mode));
+  Q={...q,typed:"",locked:false,bad:false};
+  $("m-a").textContent=Q.a;$("m-op").textContent=Q.op;$("m-b").textContent=Q.b;$("m-typed").textContent="";
+  $("m-box").className="ans";$("m-ok").classList.add("hide");
+}
+function tapDigit(d){
+  if(!mode||mode==="read"||Q.locked)return;
+  const need=String(Q.ans).length;if(Q.typed.length>=need)return;
+  click();Q.typed+=d;$("m-typed").textContent=Q.typed;
+  if(Q.typed.length===need)checkMath();
+}
+function delMath(){if(Q.locked||!Q.typed.length)return;click();Q.typed=Q.typed.slice(0,-1);$("m-typed").textContent=Q.typed}
+function clrMath(){if(Q.locked||!Q.typed.length)return;click();Q.typed="";$("m-typed").textContent=""}
+function checkMath(){
+  if(Number(Q.typed)===Q.ans){
+    Q.locked=true;cling();$("m-box").className="ans ok";$("m-ok").classList.remove("hide");
+    floatStar($("m-box"));solved(!Q.bad,nextMath);
+  }else{
+    Q.locked=true;Q.bad=true;state.streak=0;cleanStreak=0;saveLocal();oops();$("m-box").className="ans no";
+    setTimeout(()=>{Q.typed="";Q.locked=false;$("m-typed").textContent="";$("m-box").className="ans"},480);
+  }
+}
+document.addEventListener("keydown",e=>{
+  if(!$("md-reward").classList.contains("hide")){if(e.key==="Enter"||e.key===" ")closeReward();return}
+  if(["md-prof","md-sum","md-stk","md-parent","md-sess"].some(id=>!$(id).classList.contains("hide")))return;
+  if(!mode||mode==="read")return;
+  if(e.key>="0"&&e.key<="9"){e.preventDefault();tapDigit(e.key)}
+  else if(e.key==="Backspace"){e.preventDefault();delMath()}
+  else if(e.key==="Escape"||e.key==="Delete"){e.preventDefault();clrMath()}
+});
+
+/* ---------- Membaca ---------- */
+function setSub(s){
+  click();sub=s;
+  $("sm-read").className="btn "+(s==="read"?"":"g");$("sm-puz").className="btn "+(s==="puzzle"?"":"g");
+  $("r-done").classList.toggle("hide",s!=="read");$("r-opts").classList.toggle("hide",s!=="puzzle");
+  $("r-opts").style.display=s==="puzzle"?"grid":"";paintCard();
+}
+function nextCard(){
+  try{speechSynthesis.cancel()}catch(e){}rLocked=false;
+  const list=BANK[state.read_level]||BANK[1],idx=(state.read_cursor[state.read_level]||0)%list.length;
+  card=list[idx];state.read_cursor[state.read_level]=(idx+1)%list.length;saveLocal();
+  const w=rnd(0,card[1].length-1),s=rnd(0,card[1][w].length-1);
+  target={w,s,syl:card[1][w][s]};$("r-ok").classList.add("hide");paintCard();
+}
+function paintCard(){
+  if(!card)return;
+  const puz=sub==="puzzle";
+  $("r-emo").classList.toggle("hide",!puz);if(puz)$("r-emo").textContent=card[0];
+  const lv=state.read_level;
+  $("r-word").style.fontSize=!puz&&lv<4?"clamp(44px,11vw,72px)":lv>=7?"clamp(22px,5.6vw,34px)":"clamp(28px,7vw,46px)";
+  $("r-word").innerHTML=card[1].map((syls,wi)=>`<span>`+syls.map((sy,si)=>(puz&&wi===target.w&&si===target.s)?`<span id="slot" style="padding:2px 10px;border-radius:14px;background:var(--bl);border:2px dashed var(--b);color:var(--b)">___</span>`:`<span style="color:${PAL[si%PAL.length]}">${sy}</span>`).join("")+`</span>`).join("");
+  $("r-ins").textContent=puz?"Perhatikan gambar & pilih potongan suku kata yang tepat:":"Eja huruf & suku kata berwarna tanpa gambar, lalu tekan \"Sudah Bisa Baca!\"";
+  if(puz)paintOpts();
+}
+function distractors(t){
+  const v=["a","i","u","e","o"],set=new Set();
+  for(let i=0;i<t.length;i++){const c=t[i].toLowerCase();if(v.includes(c)){v.forEach(x=>{const alt=t.slice(0,i)+x+t.slice(i+1);if(alt!==t)set.add(alt)});break}}
+  const out=[...set];
+  while(out.length<4){const r=POOL[rnd(0,POOL.length-1)];if(r!==t&&!out.includes(r))out.push(r)}
+  return out;
+}
+function paintOpts(){
+  const d=distractors(target.syl).sort(()=>Math.random()-.5);
+  const ch=[target.syl,d[0],d[1]].sort(()=>Math.random()-.5);
+  $("r-opts").innerHTML=ch.map(s=>`<button class="opt" onclick="pickOpt('${s}',this)">${s}</button>`).join("");
+}
+function pickOpt(s,el){
+  if(rLocked)return;
+  if(s===target.syl){
+    rLocked=true;cling();const sl=$("slot");if(sl){sl.textContent=s;sl.style.cssText="padding:2px 10px;border-radius:14px;background:#d1fae5;border:2px solid #10b981;color:#047857"}
+    el.style.cssText="padding:16px 8px;border-radius:16px;background:#10b981;border:2px solid #059669;color:#fff;font:900 28px Nunito";
+    $("r-ok").classList.remove("hide");floatStar(el);solved(true,nextCard);
+  }else{
+    state.streak=0;cleanStreak=0;saveLocal();oops();el.style.animation="sh .42s";
+    setTimeout(()=>el.style.animation="",450);
+  }
+}
+function doneReading(){
+  if(rLocked)return;rLocked=true;cling();$("r-ok").classList.remove("hide");
+  floatStar($("r-done"));solved(true,nextCard);
+}
+function speakSyl(){
+  if(!card||!("speechSynthesis" in window))return;speechSynthesis.cancel();
+  card[1].flat().forEach((sy,i)=>setTimeout(()=>say(sy,.8,1.08),i*650));
+}
+function speakAll(){
+  if(!card||!("speechSynthesis" in window))return;speechSynthesis.cancel();
+  say(card[1].map(x=>x.join("")).join(" "),.86,1.05);
+}
+
+/* ---------- Progres & hadiah 10 soal ---------- */
+function solved(clean,cb){
+  const st0=state.stars;state.stars++;state.total_solved++;let up=false;
+  if(clean){state.streak++;cleanStreak++;if(cleanStreak>=STREAK_UP){const c=getLvl(mode);if(c<MAX_LEVEL){setLvl(mode,c+1);up=true}cleanStreak=0}}
+  const ten=state.total_solved%GOAL===0;if(ten)state.stars+=3;
+  if(sess.status!=="idle"){sess.solved++;sess.stars+=state.stars-st0}
+  scheduleCloudSave(up||ten);pills();subtitle();
+  setTimeout(()=>ten?showReward(cb):cb(),ADV_MS);
+}
+function showReward(cb){
+  fanfare();confetti();
+  const [em,nm]=STICKERS[Math.max(0,(Math.floor(state.total_solved/GOAL)-1)%STICKERS.length)];
+  $("rw-emo").textContent=em;$("rw-t").textContent=`Stiker Baru: ${nm}!`;
+  $("rw-d").textContent=`Alhamdulillah! ${state.nama_anak} sudah menyelesaikan 10 soal. Abi & Ummi bangga sekali!`;
+  afterReward=cb;$("md-reward").classList.remove("hide");
+}
+function closeReward(){click();$("md-reward").classList.add("hide");const cb=afterReward;afterReward=null;if(cb)cb()}
+
+/* ---------- Profil & reset ---------- */
+function openProfile(){click();cancelReset();$("in-id").value=state.user_id;$("in-name").value=state.nama_anak;$("md-prof").classList.remove("hide")}
+const closeProfile=()=>{click();cancelReset();$("md-prof").classList.add("hide")};
+async function saveProfile(){
+  click();const id=$("in-id").value.trim().toLowerCase().replace(/\s+/g,"_"),nm=$("in-name").value.trim();
+  if(!id)return;const diff=id!==state.user_id;state.user_id=id;if(nm)state.nama_anak=nm;
+  if(diff)Object.assign(state,{stars:0,level_add:1,level_sub:1,level_mul:1,level_div:1,read_level:1,streak:0,total_solved:0,pending_sync:false});
+  saveLocal();closeProfile();await fetchFromCloud({showOverlay:true,replaceLocal:diff});
+}
+function askReset(){click();$("rs-box").classList.remove("hide");$("rs-btn").classList.add("hide")}
+function cancelReset(){$("rs-box").classList.add("hide");$("rs-btn").classList.remove("hide")}
+async function doReset(){
+  click();Object.assign(state,{stars:0,level_add:1,level_sub:1,level_mul:1,level_div:1,read_level:1,streak:0,total_solved:0,read_cursor:{1:0,2:0,3:0,4:0},pending_sync:false});
+  cleanStreak=0;saveLocal();closeProfile();await pushToCloud(true);
+  if(mode){pills();subtitle();mode==="read"?nextCard():nextMath()}
+}
+
+/* ---------- Pengaturan Orang Tua ---------- */
+function openParent(){click();$("pg-pin").value="";$("pg-err").classList.add("hide");$("pg-gate").classList.remove("hide");$("pg-set").classList.add("hide");$("md-parent").classList.remove("hide");setTimeout(()=>$("pg-pin").focus(),50)}
+const closeParent=()=>{click();$("md-parent").classList.add("hide")};
+function checkPin(){
+  if($("pg-pin").value.trim()===(state.parent_pin||"1234")){
+    click();$("pg-gate").classList.add("hide");$("pg-set").classList.remove("hide");
+    syncMsg(lastFetchOk?"✅ Tersinkron":"Belum sinkron — tekan tombol di kanan");
+    buildParentRows();$("pl-down").checked=false;$("pl-newpin").value="";updatePreview();
+  }else{oops();$("pg-err").classList.remove("hide");$("pg-pin").value=""}
+}
+function buildParentRows(){
+  const items=Array.from({length:MAX_LEVEL},(_,i)=>i+1);
+  $("pg-rows").innerHTML=Object.keys(MODES).map(m=>{
+    const cur=getLvl(m),lbl=m==="read"?"Tahap":"Level";
+    const opts=items.map(l=>{
+      const desc=m==="read"?RSTAGE[l].replace(/^Tahap \d+\s*•\s*/,""):MDESC[m][l-1];
+      return `<option value="${l}" ${l===cur?"selected":""}>${lbl} ${l} — ${desc}</option>`;
+    }).join("");
+    return `<div class="row sp" style="background:#f8fafc;border:1px solid var(--ln);border-radius:16px;padding:8px 12px;gap:8px"><b style="font-size:13px">${MODES[m][1]} ${MODES[m][0]}</b><select class="pg-sel" data-pm="${m}" onchange="pickParentLvl('${m}',Number(this.value))">${opts}</select></div>`;
+  }).join("");
+}
+function pickParentLvl(m,l){
+  click();const cur=getLvl(m);setLvl(m,l);if(l!==cur)cleanStreak=0;
+  updatePreview();
+}
+function calcSolvedFromLevels(){return (state.level_add+state.level_sub+state.level_mul+state.level_div+state.read_level-5)*STREAK_UP}
+function updatePreview(){
+  const n=calcSolvedFromLevels(),st=Math.min(STICKERS.length,Math.floor(n/GOAL));
+  const down=$("pl-down").checked,finalN=down?n:Math.max(state.total_solved,n),finalSt=Math.min(STICKERS.length,Math.floor(finalN/GOAL));
+  $("pl-prev").textContent=`Akan diset ke ${finalN} soal selesai • ${finalSt} stiker (${st} dari level)`+(down?"":" • stiker tinggi dipertahankan");
+}
+async function saveParent(){
+  click();const np=$("pl-newpin").value.trim();
+  if(np){if(!/^\d{4,8}$/.test(np)){oops();$("pl-newpin").focus();return}state.parent_pin=np}
+  const n=calcSolvedFromLevels(),down=$("pl-down").checked;
+  state.total_solved=down?n:Math.max(state.total_solved,n);
+  forceOverride=true;forceTotal=true;scheduleCloudSave(false);closeParent();
+  if(mode){pills();subtitle();mode==="read"?nextCard():nextMath()}
+  await pushToCloud(false);
+}
+
+/* ---------- Efek visual ---------- */
+function floatStar(el){
+  if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement("div");
+  d.className="fl";d.textContent="⭐ +1";d.style.left=(r.left+r.width/2-24)+"px";d.style.top=(r.top-8)+"px";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),850);
+}
+function confetti(){
+  const c=["#368c91","#f59e0b","#10b981","#f97316","#3b82f6"];
+  for(let i=0;i<38;i++){const d=document.createElement("div");d.className="cf";d.style.left=(Math.random()*100)+"vw";d.style.top=(-10-Math.random()*16)+"px";d.style.background=c[i%c.length];d.style.animationDuration=(1.2+Math.random()*1.1)+"s";d.style.animationDelay=(Math.random()*.25)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+}
+
+/* ---------- Startup ---------- */
+window.addEventListener("DOMContentLoaded",async()=>{
+  $("presets").innerHTML=[5,10,15,20,30].map(m=>`<button type="button" class="btn g" data-d="${m}" onclick="setMins(${m})">${m}m</button>`).join("");
+  loadLocal();setMins(Math.min(MAX_M,Math.max(MIN_M,Number(state.session_duration_minutes)||DEF_M)));
+  await fetchFromCloud({showOverlay:true,replaceLocal:false});
+});
+</script>
+<script src="firebase-patch.js"></script>
+<script type="module" src="firebase-sync.js"></script>
+</body>
+</html>
+</body>
+</html>
