@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek Koneksi Syamil</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f4f9f9;color:#1e293b;margin:0;padding:16px}
+  .w{max-width:640px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 4px}
+  p{margin:4px 0 12px;color:#475569;font-size:14px}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px;margin-bottom:12px}
+  button{background:#368c91;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:bold;cursor:pointer;width:100%}
+  input{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px;margin-bottom:8px}
+  .r{padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:14px;line-height:1.4}
+  .r:last-child{border:0}
+  .ok{color:#047857}.bad{color:#be123c}.warn{color:#b45309}
+  pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>🔍 Cek Koneksi Syamil</h1>
+  <p>Halaman ini menguji satu per satu: file-file, Firebase, login, dan pembacaan data Syamil.</p>
+
+  <div class="card">
+    <button onclick="jalankanCekFile()">▶ Langkah 1: Cek file di situs ini</button>
+    <div id="hasil1"></div>
+  </div>
+
+  <div class="card">
+    <b>Langkah 2: Login & baca data</b>
+    <p>Pakai email dan kata sandi yang sama dengan yang dibuat di Firebase.</p>
+    <input id="em" type="email" placeholder="Email" autocomplete="username">
+    <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password">
+    <button onclick="jalankanCekLogin()">▶ Login lalu baca data Syamil</button>
+    <div id="hasil2"></div>
+  </div>
+
+  <div class="card">
+    <b>Kesimpulan</b>
+    <div id="simpul" class="r">Belum ada pengecekan.</div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const gagal = {};   // menyimpan langkah yang gagal
+
+function baris(boxId, ikon, teks, kelas) {
+  $(boxId).insertAdjacentHTML("beforeend", `<div class="r ${kelas || ""}">${ikon} ${teks}</div>`);
+}
+function ok(box, t)   { baris(box, "✅", t, "ok"); }
+function bad(box, t, kunci) { baris(box, "❌", t, "bad"); if (kunci) gagal[kunci] = true; }
+function warn(box, t) { baris(box, "⚠️", t, "warn"); }
+
+async function ambilTeks(nama) {
+  const r = await fetch(nama + "?cek=" + Date.now(), { cache: "no-store" });
+  return { status: r.status, teks: r.ok ? await r.text() : "" };
+}
+
+/* ---------------- Langkah 1: cek file ---------------- */
+async function jalankanCekFile() {
+  $("hasil1").innerHTML = "";
+  const b = "hasil1";
+
+  // 1a. index.html: apakah dua baris tambahan ada & urutannya benar?
+  try {
+    const idx = await ambilTeks("index.html");
+    if (idx.status !== 200) { bad(b, "index.html tidak bisa dibuka (kode " + idx.status + ").", "index"); }
+    else {
+      const t = idx.teks;
+      const posUtama = t.indexOf('addEventListener("DOMContentLoaded"');
+      const posPatch = t.indexOf('src="firebase-patch.js"');
+      const posSync  = t.indexOf('src="firebase-sync.js"');
+      if (posPatch < 0) bad(b, 'index.html BELUM berisi baris <b>&lt;script src="firebase-patch.js"&gt;</b>. Artinya aplikasi masih memakai kode LAMA yang membaca Google Sheet.', "patch");
+      else if (posUtama >= 0 && posPatch < posUtama) bad(b, "Baris firebase-patch.js ada, tapi letaknya DI ATAS script utama. Harus di BAWAH script utama (sebelum &lt;/body&gt;).", "urutan");
+      else ok(b, "index.html memuat firebase-patch.js di urutan yang benar.");
+
+      if (posSync < 0) bad(b, 'index.html BELUM berisi baris <b>&lt;script type="module" src="firebase-sync.js"&gt;</b>.', "sync");
+      else if (!/type="module"[^>]*src="firebase-sync\.js"|src="firebase-sync\.js"[^>]*type="module"/.test(t)) bad(b, 'Baris firebase-sync.js ada tapi tidak memakai type="module".', "module");
+      else ok(b, "index.html memuat firebase-sync.js sebagai module.");
+    }
+  } catch (e) { bad(b, "Gagal membaca index.html: " + e.message, "index"); }
+
+  // 1b. dua file js ada & config terisi
+  for (const nama of ["firebase-patch.js", "firebase-sync.js"]) {
+    try {
+      const f = await ambilTeks(nama);
+      if (f.status !== 200) { bad(b, nama + " tidak ditemukan di situs (kode " + f.status + "). Cek nama file & apakah sudah diunggah.", nama); continue; }
+      ok(b, nama + " ditemukan.");
+      if (nama === "firebase-sync.js") {
+        if (f.teks.includes("ISI_DI_SINI")) bad(b, 'firebase-sync.js masih berisi tulisan "ISI_DI_SINI" — config Firebase belum diisi.', "config");
+        else ok(b, "Config di firebase-sync.js sudah terisi.");
+        if (/[“”]/.test(f.teks)) bad(b, "firebase-sync.js mengandung tanda kutip melengkung “ ”. Ganti dengan kutip lurus \".", "kutip");
+      }
+    } catch (e) { bad(b, "Gagal membaca " + nama + ": " + e.message, nama); }
+  }
+  ringkas();
+}
+
+/* ---------------- Langkah 2: Firebase, login, data ---------------- */
+async function jalankanCekLogin() {
+  $("hasil2").innerHTML = "";
+  const b = "hasil2";
+
+  // 2a. muat module Firebase
+  try {
+    await import("./firebase-sync.js?cek=" + Date.now());
+  } catch (e) {
+    bad(b, "Gagal memuat Firebase: <code>" + e.message + "</code>. Penyebab umum: tidak ada internet, ada typo di firebase-sync.js, atau alamat CDN Firebase diblokir.", "muat");
+    return ringkas();
+  }
+  if (!window.cloud) { bad(b, "File Firebase termuat tetapi window.cloud tidak ada.", "muat"); return ringkas(); }
+  ok(b, "Firebase berhasil dimuat.");
+
+  // 2b. login
+  try {
+    await window.cloud.login($("em").value.trim(), $("pw").value);
+    ok(b, "Login berhasil. UID: <code>" + window.cloud.user().uid + "</code>");
+  } catch (e) {
+    const arti = {
+      "auth/invalid-credential": "Email atau kata sandi salah.",
+      "auth/invalid-email": "Penulisan email salah.",
+      "auth/unauthorized-domain": "Alamat situs ini belum didaftarkan: Firebase → Authentication → Settings → Authorized domains → tambahkan <b>" + location.hostname + "</b>.",
+      "auth/network-request-failed": "Tidak ada internet / koneksi ke Firebase gagal.",
+      "auth/operation-not-allowed": "Email/Password belum diaktifkan di Authentication → Sign-in method.",
+      "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "apiKey di firebase-sync.js salah (salin ulang dari Firebase)."
+    };
+    bad(b, "Login gagal: " + (arti[e.code] || e.code || e.message), "login");
+    return ringkas();
+  }
+
+  // 2c. baca data
+  try {
+    const hasil = await window.cloud.get("syamil", "Syamil");
+    if (hasil.status === "not_found") {
+      bad(b, "Login benar, tapi dokumen <b>users / (UID) / children / syamil</b> TIDAK DITEMUKAN. Cek: apakah UID di Firestore sama persis dengan UID di atas? Apakah koleksi bernama <code>children</code> dan dokumen <code>syamil</code>?", "data");
+    } else {
+      ok(b, "Data Syamil berhasil dibaca dari Firestore:");
+      $(b).insertAdjacentHTML("beforeend", "<pre>" + JSON.stringify(hasil.data, null, 2) + "</pre>");
+    }
+  } catch (e) {
+    const kode = e.code || "";
+    let arti = e.message;
+    if (kode === "permission-denied") arti = "Ditolak oleh Rules. Cek tab Rules sudah di-Publish, dan UID di jalur data sama dengan UID login.";
+    else if (kode === "unavailable") arti = "Firestore tidak bisa dijangkau (internet bermasalah?).";
+    else if (kode === "failed-precondition" || /not.*exist|database/i.test(e.message)) arti = "Database Firestore belum dibuat di proyek ini.";
+    bad(b, "Gagal membaca data: <code>" + (kode || "-") + "</code> — " + arti, "data");
+  }
+  ringkas();
+}
+
+/* ---------------- Kesimpulan ---------------- */
+function ringkas() {
+  const k = Object.keys(gagal);
+  const s = $("simpul");
+  if (!k.length) { s.className = "r ok"; s.innerHTML = "✅ Belum ada masalah terdeteksi dari pengecekan yang sudah dijalankan. Jalankan juga Langkah 2 jika belum."; return; }
+  s.className = "r bad";
+  s.innerHTML = "❌ Ada " + k.length + " masalah. Perbaiki dari yang PALING ATAS di daftar di atas, lalu cek ulang (tekan Ctrl+F5).";
+}
+</script>
+</body>
+</html>
