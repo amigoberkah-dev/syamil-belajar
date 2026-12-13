@@ -105,7 +105,7 @@ body{min-height:100vh;min-height:100dvh;touch-action:manipulation}
 </style>
 </head>
 <body>
-<div id="ov-load" class="ov hide"><div class="box"><h2 id="load-t">Memuat progres Syamil dari Cloud...</h2><p class="sm">Menyelaraskan level & bintang antar perangkat</p><button id="skip" class="btn g hide" onclick="$('ov-load').classList.add('hide')">Lanjut tanpa Cloud</button></div></div>
+<div id="ov-load" class="ov hide"><div class="box"><h2 id="load-t">Memuat progres Syamil dari Firestore...</h2><p id="load-p" class="sm">Mohon tunggu sebentar</p><div id="load-btns" class="col hide"><button class="btn" onclick="fetchFromCloud({showOverlay:true})">⟳ Coba lagi</button><button class="btn g" onclick="$('ov-load').classList.add('hide');openLogin()">🔐 Masuk / ganti akun</button></div></div></div>
 
 <div class="wrap col">
  <div class="row sp">
@@ -247,21 +247,30 @@ body{min-height:100vh;min-height:100dvh;touch-action:manipulation}
  </div>
  <div id="pg-set" class="col hide" style="gap:10px">
   <div class="row sp" style="background:#f8fafc;border:1px solid var(--ln);border-radius:16px;padding:10px 12px">
-   <div><b style="font-size:13px">☁️ Sinkronisasi Cloud</b><div id="sync-msg" class="sm">Belum sinkron — tekan tombol di kanan</div></div>
-   <button id="b-sync-set" class="btn g" style="padding:6px 10px;font-size:12px;white-space:nowrap" onclick="manualSync()">⟳ Sinkronkan</button>
+   <div><b style="font-size:13px">☁️ Firestore</b><div id="sync-msg" class="sm">Belum dimuat — tekan tombol di kanan</div></div>
+   <button id="b-sync-set" class="btn g" style="padding:6px 10px;font-size:12px;white-space:nowrap" onclick="manualSync()">⟳ Muat ulang</button>
   </div>
   <p class="sm" style="font-size:12px">Ubah level kuis. Jumlah soal selesai & stiker dihitung otomatis dari level (1 kenaikan level = 5 jawaban benar). Berlaku di semua HP.</p>
   <div id="pg-rows" class="col" style="gap:8px"></div>
   <label class="row sm" style="gap:6px;font-size:12px"><input id="pl-down" type="checkbox" style="width:auto" onchange="updatePreview()"> Selaraskan stiker ke level ini (boleh menurunkan)</label>
   <div id="pl-prev" class="card" style="background:#fffbeb;font-size:13px;font-weight:800;color:#92400e"></div>
   <div><label class="sm">PIN baru (opsional, 4–8 angka)</label><input id="pl-newpin" type="password" inputmode="numeric" maxlength="8" placeholder="Kosongkan jika tidak diganti"></div>
-  <button class="btn" style="padding:14px" onclick="saveParent()">Simpan & Sinkronkan</button>
+  <button class="btn" style="padding:14px" onclick="saveParent()">Simpan ke Firestore</button>
+  <button class="btn r" onclick="doLogout()">Keluar akun</button>
  </div>
 </div></div>
 
+<div id="md-login" class="ov hide"><div class="box" style="text-align:left">
+ <h3 style="font-size:20px">🔐 Masuk Orang Tua</h3>
+ <p class="sm" style="font-size:12px">Masuk sekali di tiap HP/tablet. Progres Syamil dimuat dari Firestore dan sama di semua perangkat.</p>
+ <input id="lg-email" type="email" placeholder="Email" autocomplete="username">
+ <input id="lg-pass" type="password" placeholder="Kata sandi" autocomplete="current-password">
+ <div id="lg-err" class="sm hide" style="color:#e11d48"></div>
+ <button class="btn" onclick="doLogin()">Masuk</button>
+</div></div>
+
 <script>
-const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbxe_45HznXpDhpGs6SMPJoBLUEyjTkwkLHAB6l2OPBCVSH7cCXv0zw6cbva0BlcNERR/exec";
-const LS_KEY="syamil_belajar_cloud_v6";
+const LS_KEY="syamil_pengaturan_v1"; // HANYA pengaturan perangkat (suara, durasi, PIN). Progres ada di Firestore.
 const MAX_LEVEL=10, GOAL=10, ADV_MS=800, STREAK_UP=5, MIN_M=1, MAX_M=90, DEF_M=15;
 const NOTES=["Pelan-pelan saja Syamil, setiap langkah kecil itu hebat!","Fokus sebentar lalu istirahat—otak cerdas makin kuat!","Salah ketik itu biasa, coba lagi pasti bisa!","Satu demi satu soal ditaklukkan, keren banget Syamil!"];
 const STICKERS=[["🦁","Singa Pemberani"],["🚀","Roket Luar Angkasa"],["🦖","Dino Sahabat"],["🚂","Kereta Cepat"],["🐬","Lumba-lumba Pintar"],["🚁","Helikopter"],["🐼","Panda Lucu"],["🛸","Pesawat UFO"],["🦒","Jerapah Tinggi"],["🏎️","Mobil Balap"],["🦉","Burung Hantu Bijak"],["🏆","Piala Juara Syamil"]];
@@ -356,56 +365,65 @@ const getLvl=m=>m==="read"?state.read_level:state["level_"+m];
 const setLvl=(m,l)=>{state[m==="read"?"read_level":"level_"+m]=clamp(l)};
 
 /* ---------- Penyimpanan lokal ---------- */
-function loadLocal(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);state={...state,...p,level_add:clamp(p.level_add),level_sub:clamp(p.level_sub),level_mul:clamp(p.level_mul),level_div:clamp(p.level_div),read_level:clamp(p.read_level),read_cursor:{...state.read_cursor,...(p.read_cursor||{})}}}}catch(e){}refresh()}
-function saveLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}refresh()}
+const LOCAL_KEYS=["user_id","sound_enabled","session_duration_minutes","read_cursor","parent_pin"];
+function loadLocal(){try{const r=localStorage.getItem(LS_KEY);if(r){const p=JSON.parse(r);LOCAL_KEYS.forEach(k=>{if(p[k]!==undefined)state[k]=p[k]});state.read_cursor={...state.read_cursor,...(p.read_cursor||{})}}}catch(e){}refresh()}
+function saveLocal(){try{const o={};LOCAL_KEYS.forEach(k=>o[k]=state[k]);localStorage.setItem(LS_KEY,JSON.stringify(o))}catch(e){}refresh()}
 function setSync(s,t){$("s-lbl").textContent=t;$("s-dot").style.background={syncing:"#fbbf24",synced:"#10b981",offline:"#94a3b8"}[s]||"#fb7185"}
 
-/* ---------- Sinkronisasi Cloud ---------- */
-function fetchT(url,o,ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);return fetch(url,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
+/* ---------- Firestore: SATU-SATUNYA sumber data progres ---------- */
+let lastSyncAt=0;
+const withTimeout=(p,ms=15000)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error("waktu habis"),{name:"AbortError"})),ms))]);
+const noFirebase=()=>Promise.reject(new Error("Firebase belum termuat (cek internet lalu muat ulang halaman)"));
+const cloudGet=()=>window.cloud?withTimeout(window.cloud.get(state.user_id,state.nama_anak)):noFirebase();
+const cloudSave=b=>window.cloud?withTimeout(window.cloud.save(b)):noFirebase();
+const PROGRESS_KEYS=["stars","streak","total_solved","level_add","level_sub","level_mul","level_div","read_level"];
+const isLevelKey=k=>k.startsWith("level")||k==="read_level";
 
-async function fetchFromCloud(opt={showOverlay:false,replaceLocal:false}){
+function showLoadError(msg){$("load-t").textContent="Belum terhubung ke Firestore";$("load-p").textContent=msg;$("load-btns").classList.remove("hide");$("ov-load").classList.remove("hide")}
+
+// BACA dari Firestore -> isi state. Tidak ada data progres lain yang dipakai.
+async function fetchFromCloud(opt={showOverlay:false}){
   lastFetchOk=false;
-  if(opt.showOverlay){$("load-t").textContent=`Memuat progres ${state.nama_anak||"Syamil"} dari Cloud...`;$("ov-load").classList.remove("hide");clearTimeout(window._skipT);$("skip").classList.add("hide");window._skipT=setTimeout(()=>$("skip").classList.remove("hide"),5000)}
-  if(!navigator.onLine){setSync("offline","Mode Offline");clearTimeout(window._skipT);$("ov-load").classList.add("hide");return}
+  if(opt.showOverlay){$("load-t").textContent=`Memuat progres ${state.nama_anak||"Syamil"} dari Firestore...`;$("load-p").textContent="Mohon tunggu sebentar";$("load-btns").classList.add("hide");$("ov-load").classList.remove("hide")}
   setSync("syncing","Memuat...");
   try{
-    const url=`${APPS_SCRIPT_URL}?action=get&user_id=${encodeURIComponent(state.user_id)}&nama_anak=${encodeURIComponent(state.nama_anak)}&t=${Date.now()}`;
-    const json=await (await fetchT(url,{method:"GET",cache:"no-store"})).json();
-    if(json.status==="success"&&json.data){
-      const d=json.data;
-      const cloud={stars:Math.max(0,Number(d.stars)||0),streak:Math.max(0,Number(d.streak)||0),total_solved:Math.max(0,Number(d.total_solved)||0),level_add:clamp(d.level_add),level_sub:clamp(d.level_sub),level_mul:clamp(d.level_mul),level_div:clamp(d.level_div),read_level:clamp(d.read_level)};
-      if(d.nama_anak&&String(d.nama_anak).trim())state.nama_anak=String(d.nama_anak).trim();
-      if(forceReset||forceOverride||forceTotal){lastFetchOk=true;isCloudReady=true;await pushToCloud(false);return}
-      const keep=state.pending_sync&&!opt.replaceLocal;
-      Object.keys(cloud).forEach(k=>{state[k]=keep?Math.max(state[k]||0,cloud[k]):cloud[k]});
-      lastFetchOk=true;isCloudReady=true;saveLocal();setSync("synced","Tersinkron");
-      if(keep)await pushToCloud(false);
-    }else if(json.status==="not_found"){lastFetchOk=true;isCloudReady=true;await pushToCloud(false)}
-    else{setSync("error","Gagal memuat");syncMsg("⚠️ Server membalas: "+(json.message||json.status))}
-  }catch(e){setSync("offline","Tersimpan Lokal");syncMsg("⚠️ Gagal: "+(e.name==="AbortError"?"waktu habis (15 dtk)":e.message))}
-  finally{clearTimeout(window._skipT);$("ov-load").classList.add("hide");if(mode){pills();subtitle()}}
+    if(state.pending_sync&&isCloudReady){await pushToCloud(false);if(state.pending_sync)throw new Error("Masih ada perubahan yang belum terkirim. Coba lagi saat internet stabil.")}
+    const json=await cloudGet();
+    const d=json.data;
+    if(d.nama_anak&&String(d.nama_anak).trim())state.nama_anak=String(d.nama_anak).trim();
+    PROGRESS_KEYS.forEach(k=>{state[k]=isLevelKey(k)?clamp(d[k]):Math.max(0,Number(d[k])||0)});
+    state.pending_sync=false;lastFetchOk=true;isCloudReady=true;lastSyncAt=Date.now();
+    $("ov-load").classList.add("hide");saveLocal();setSync("synced","Tersinkron");
+    syncMsg("✅ Dimuat dari Firestore pukul "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
+    if(json.status==="not_found")await pushToCloud(false); // profil baru: buat dokumennya
+  }catch(e){
+    if(e.message==="Belum login"){$("ov-load").classList.add("hide");setSync("offline","Belum login");syncMsg("Belum login — masukkan email & kata sandi.")}
+    else{
+      const m=e.name==="AbortError"?"Waktu habis (15 detik). Cek internet.":(e.code==="permission-denied"?"Ditolak oleh Rules Firestore (cek UID & Rules).":e.message);
+      setSync("offline","Gagal memuat");syncMsg("⚠️ "+m);if(opt.showOverlay)showLoadError(m);
+    }
+  }finally{if(mode){pills();subtitle()}}
 }
 
+// TULIS ke Firestore. Server (transaksi) mengambil nilai tertinggi agar perangkat lama tidak menurunkan progres.
 async function pushToCloud(isReset=false){
   if(isReset){forceReset=true;forceOverride=true}
   if(!isCloudReady&&!isReset)return;
-  if(!navigator.onLine){setSync("offline","Mode Offline");return}
   if(pushInFlight){pushAgain=true;return}
   pushInFlight=true;
   const dR=forceReset,dO=forceOverride,dT=forceTotal;forceReset=false;forceOverride=false;forceTotal=false;
   const v0=changeVersion;setSync("syncing","Menyimpan...");
   try{
-    const body={action:"save",user_id:state.user_id,nama_anak:state.nama_anak,stars:state.stars,
-      math_level:Math.max(state.level_add,state.level_sub,state.level_mul,state.level_div),
+    const body={user_id:state.user_id,nama_anak:state.nama_anak,stars:state.stars,
       level_add:state.level_add,level_sub:state.level_sub,level_mul:state.level_mul,level_div:state.level_div,
       read_level:state.read_level,streak:state.streak,total_solved:state.total_solved,set_levels:dO,set_total:dT,reset:dR};
-    const json=await (await fetchT(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)})).json();
-    if(json.status==="success"){
-      if(changeVersion===v0){state.pending_sync=false;try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
-      setSync("synced","Tersinkron");
-    }else{forceReset=forceReset||dR;forceOverride=forceOverride||dO;forceTotal=forceTotal||dT;setSync("offline","Tersimpan Lokal")}
-  }catch(e){forceReset=forceReset||dR;forceOverride=forceOverride||dO;forceTotal=forceTotal||dT;setSync("offline","Tersimpan Lokal")}
-  finally{pushInFlight=false;if(pushAgain){pushAgain=false;pushToCloud(false)}}
+    const json=await cloudSave(body);
+    if(changeVersion===v0){PROGRESS_KEYS.forEach(k=>{if(json.data[k]!==undefined)state[k]=json.data[k]});state.pending_sync=false;saveLocal()}
+    setSync("synced","Tersinkron");
+  }catch(e){
+    forceReset=forceReset||dR;forceOverride=forceOverride||dO;forceTotal=forceTotal||dT;
+    setSync("offline",e.message==="Belum login"?"Belum login":"Gagal menyimpan");syncMsg("⚠️ Belum tersimpan: "+e.message);
+  }finally{pushInFlight=false;if(pushAgain){pushAgain=false;pushToCloud(false)}}
 }
 
 function scheduleCloudSave(now=false){
@@ -415,15 +433,31 @@ function scheduleCloudSave(now=false){
   if(now)pushToCloud(false);else syncTimer=setTimeout(()=>pushToCloud(false),700);
 }
 async function manualSync(){
-  click();syncMsg("⏳ Menyinkronkan...");
-  ["b-sync-set"].forEach(i=>{if($(i))$(i).disabled=true});
-  await fetchFromCloud({showOverlay:false,replaceLocal:false});
-  await pushToCloud(false);
-  ["b-sync-set"].forEach(i=>{if($(i))$(i).disabled=false});
-  if(lastFetchOk)syncMsg("✅ Tersinkron pukul "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}));
-  refresh();
+  click();syncMsg("⏳ Memuat ulang dari Firestore...");
+  const b=$("b-sync-set");if(b)b.disabled=true;
+  await fetchFromCloud({showOverlay:false});
+  if(b)b.disabled=false;refresh();
 }
-window.addEventListener("online",()=>{if(isCloudReady)fetchFromCloud({showOverlay:false,replaceLocal:false})});
+function resyncOnFocus(){if(Date.now()-lastSyncAt<30000||pushInFlight||!isCloudReady)return;fetchFromCloud({showOverlay:false})}
+window.addEventListener("online",()=>{if(isCloudReady)fetchFromCloud({showOverlay:false})});
+setInterval(()=>{if(!document.hidden&&mode===null)resyncOnFocus()},90000);
+
+/* ---------- Login ---------- */
+function openLogin(){$("lg-err").classList.add("hide");$("md-login").classList.remove("hide")}
+function closeLogin(){$("md-login").classList.add("hide")}
+async function doLogin(){
+  click();const err=$("lg-err");err.classList.add("hide");
+  const arti={"auth/invalid-credential":"Email atau kata sandi salah.","auth/invalid-email":"Penulisan email salah.","auth/too-many-requests":"Terlalu banyak percobaan. Tunggu sebentar.","auth/network-request-failed":"Tidak ada internet.","auth/unauthorized-domain":"Alamat web ini belum didaftarkan di Firebase (Authentication > Settings > Authorized domains)."};
+  try{
+    if(!window.cloud)throw new Error("Firebase belum termuat");
+    await window.cloud.login($("lg-email").value.trim(),$("lg-pass").value);
+    closeLogin();await fetchFromCloud({showOverlay:true});
+  }catch(e){err.textContent="Gagal masuk: "+(arti[e.code]||e.code||e.message);err.classList.remove("hide")}
+}
+async function doLogout(){
+  click();try{await window.cloud.logout()}catch(e){}
+  isCloudReady=false;lastFetchOk=false;setSync("offline","Belum login");closeParent();openLogin();
+}
 
 /* ---------- Suara ---------- */
 let AC=null;
@@ -498,7 +532,7 @@ async function finishSession(why){
 function closeSummary(){click();$("md-sum").classList.add("hide");sess.solved=0;sess.stars=0}
 const remind=()=>{if(sess.status==="running")$("focus").classList.remove("hide")};
 const dismissFocus=()=>$("focus").classList.add("hide");
-document.addEventListener("visibilitychange",()=>{if(document.hidden){remind();if(isCloudReady){clearTimeout(syncTimer);pushToCloud(false)}}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){remind();if(isCloudReady){clearTimeout(syncTimer);pushToCloud(false)}}else resyncOnFocus()});
 window.addEventListener("blur",remind);
 setInterval(()=>{encIdx=(encIdx+1)%NOTES.length;$("enc").textContent=NOTES[encIdx]},8000);
 
@@ -528,6 +562,7 @@ function goHome(){
   $("b-back").classList.add("hide");$("b-prof").classList.remove("hide");refresh();
 }
 function startMode(m){
+  if(!isCloudReady){if(window.cloud&&window.cloud.user&&window.cloud.user())fetchFromCloud({showOverlay:true});else openLogin();return} // belum dimuat dari Firestore -> jangan mulai
   click();mode=m;cleanStreak=0;$("b-prof").classList.add("hide");$("b-back").classList.remove("hide");
   $("v-home").classList.add("hide");$("v-play").classList.remove("hide");
   $("p-ic").textContent=MODES[m][1];$("p-title").textContent=MODES[m][0];
@@ -731,7 +766,7 @@ async function saveProfile(){
   click();const id=$("in-id").value.trim().toLowerCase().replace(/\s+/g,"_"),nm=$("in-name").value.trim();
   if(!id)return;const diff=id!==state.user_id;state.user_id=id;if(nm)state.nama_anak=nm;
   if(diff)Object.assign(state,{stars:0,level_add:1,level_sub:1,level_mul:1,level_div:1,read_level:1,streak:0,total_solved:0,pending_sync:false});
-  saveLocal();closeProfile();await fetchFromCloud({showOverlay:true,replaceLocal:diff});
+  saveLocal();closeProfile();await fetchFromCloud({showOverlay:true});
 }
 function askReset(){click();$("rs-box").classList.remove("hide");$("rs-btn").classList.add("hide")}
 function cancelReset(){$("rs-box").classList.add("hide");$("rs-btn").classList.remove("hide")}
@@ -773,7 +808,9 @@ function updatePreview(){
   $("pl-prev").textContent=`Akan diset ke ${finalN} soal selesai • ${finalSt} stiker (${st} dari level)`+(down?"":" • stiker tinggi dipertahankan");
 }
 async function saveParent(){
-  click();const np=$("pl-newpin").value.trim();
+  click();
+  if(!isCloudReady){oops();syncMsg("⚠️ Belum terhubung ke Firestore. Muat dulu sebelum menyimpan.");return}
+  const np=$("pl-newpin").value.trim();
   if(np){if(!/^\d{4,8}$/.test(np)){oops();$("pl-newpin").focus();return}state.parent_pin=np}
   const n=calcSolvedFromLevels(),down=$("pl-down").checked;
   state.total_solved=down?n:Math.max(state.total_solved,n);
@@ -797,10 +834,220 @@ function confetti(){
 window.addEventListener("DOMContentLoaded",async()=>{
   $("presets").innerHTML=[5,10,15,20,30].map(m=>`<button type="button" class="btn g" data-d="${m}" onclick="setMins(${m})">${m}m</button>`).join("");
   loadLocal();setMins(Math.min(MAX_M,Math.max(MIN_M,Number(state.session_duration_minutes)||DEF_M)));
-  await fetchFromCloud({showOverlay:true,replaceLocal:false});
+  await fetchFromCloud({showOverlay:true});
 });
 </script>
-<script src="firebase-patch.js"></script>
-<script type="module" src="firebase-sync.js"></script>
+<script type="module">
+// Firebase (Auth + Firestore) langsung di dalam halaman ini. Dimuat dari server Google (gstatic).
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCGPHxuss79syfUZbfx19XUf5TzPDnMvWc",
+  authDomain: "pras-dev-370f2.firebaseapp.com",
+  projectId: "pras-dev-370f2",
+  storageBucket: "pras-dev-370f2.firebasestorage.app",
+  messagingSenderId: "516724665754",
+  appId: "1:516724665754:web:62afebcad1753dce5d1e23",
+};
+
+// ====== 2) Inisialisasi ======
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const LV_MAX = 10; // harus sama dengan MAX_LEVEL di index.html
+
+// ====== 3) Fungsi bantu ======
+const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const lv = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(LV_MAX, Math.max(1, Math.round(n))) : 1; };
+const safeId = (s) => String(s || "syamil").toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+
+// Lokasi data: users/{uid}/children/{childId}  (uid = akun orang tua yang login)
+const childRef = (uid, child) => doc(db, "users", uid, "children", safeId(child));
+
+// Ubah dokumen Firestore -> bentuk objek yang sama dengan yang dulu dikirim Apps Script
+const shape = (d, child) => ({
+  user_id: safeId(child),
+  nama_anak: d.nama_anak || child,
+  stars: num(d.stars),
+  streak: num(d.streak),
+  total_solved: num(d.total_solved),
+  math_level: lv(d.math_level),
+  read_level: lv(d.read_level),
+  level_add: lv(d.level_add),
+  level_sub: lv(d.level_sub),
+  level_mul: lv(d.level_mul),
+  level_div: lv(d.level_div)
+});
+
+// Promise yang selesai begitu Firebase tahu status login (sudah login / belum)
+const authReady = new Promise((resolve) => {
+  let stop = null;
+  stop = onAuthStateChanged(auth, (user) => { resolve(user); if (stop) stop(); });
+});
+
+async function requireUser() {
+  await authReady;
+  const user = auth.currentUser;
+  if (!user) {
+    if (window.openLogin) window.openLogin(); // munculkan popup login
+    throw new Error("Belum login");
+  }
+  return user;
+}
+
+// ====== 4) BACA progres (pengganti action=get di Code.gs) ======
+async function get(child, name) {
+  const user = await requireUser();
+  const snap = await getDoc(childRef(user.uid, child));
+  if (!snap.exists()) return { status: "not_found", data: shape({ nama_anak: name }, child) };
+  return { status: "success", data: shape(snap.data(), child) };
+}
+
+// ====== 5) SIMPAN progres (pengganti action=save di Code.gs) ======
+// Memakai TRANSAKSI: baca data lama lalu tulis data baru sebagai satu langkah utuh,
+// sehingga dua perangkat yang menyimpan bersamaan tidak saling menimpa diam-diam.
+// Aturannya sama persis dengan Code.gs lama:
+//   - bintang & total soal: ambil nilai TERTINGGI (tidak boleh turun), kecuali reset / set_total
+//   - level: ambil TERTINGGI, kecuali reset / set_levels (ganti level oleh orang tua)
+async function save(p) {
+  const user = await requireUser();
+  const ref = childRef(user.uid, p.user_id);
+
+  const result = await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    const old = snap.exists() ? shape(snap.data(), p.user_id) : null;
+
+    const reset = p.reset === true;
+    const setLevels = p.set_levels === true;
+    const setTotal = p.set_total === true;
+    const keepMax = !!old && !reset;          // jaga agar nilai lama tidak turun
+    const lvMax = keepMax && !setLevels;      // level boleh ditimpa bila set_levels
+
+    const pickLv = (oldV, newV) => (lvMax ? Math.max(oldV, lv(newV)) : lv(newV));
+
+    const out = {
+      nama_anak: p.nama_anak || (old ? old.nama_anak : p.user_id),
+      stars: keepMax ? Math.max(old.stars, num(p.stars)) : num(p.stars),
+      total_solved: (keepMax && !setTotal) ? Math.max(old.total_solved, num(p.total_solved)) : num(p.total_solved),
+      streak: num(p.streak),
+      level_add: pickLv(old ? old.level_add : 1, p.level_add),
+      level_sub: pickLv(old ? old.level_sub : 1, p.level_sub),
+      level_mul: pickLv(old ? old.level_mul : 1, p.level_mul),
+      level_div: pickLv(old ? old.level_div : 1, p.level_div),
+      read_level: pickLv(old ? old.read_level : 1, p.read_level)
+    };
+    out.math_level = Math.max(out.level_add, out.level_sub, out.level_mul, out.level_div);
+
+    tx.set(ref, { ...out, updated_at: serverTimestamp() });
+    return out;
+  });
+
+  return { status: "success", data: { ...result, user_id: safeId(p.user_id) } };
+}
+
+// ====== 6) Login / logout ======
+const login = (email, password) => signInWithEmailAndPassword(auth, email, password);
+const logout = () => signOut(auth);
+
+// ====== 7) Buka ke script biasa ======
+window.cloud = { get, save, login, logout, user: () => auth.currentUser };
+
+
+// =====================================================================
+// 8) PENYAMBUNG KE index.html  (supaya index.html tidak perlu diubah banyak)
+// ---------------------------------------------------------------------
+// index.html lama "menelepon" Google Apps Script lewat fungsi bernama fetchT.
+// Di sini fungsi fetchT kita GANTI. Kalau yang ditelepon alamat Apps Script,
+// jawabannya kita ambil dari Firebase. Jadi kode lama tetap jalan seperti biasa,
+// tetapi datanya sekarang tersimpan di Firebase.
+// =====================================================================
+const originalFetchT = window.fetchT;
+
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(
+      () => reject(Object.assign(new Error("waktu habis"), { name: "AbortError" })), ms))
+  ]);
+}
+
+window.fetchT = async function (url, options = {}, ms = 15000) {
+  const address = String(url);
+  // Bukan alamat Apps Script? Biarkan berjalan seperti biasa.
+  if (!address.includes("script.google.com")) {
+    return originalFetchT ? originalFetchT(url, options, ms) : fetch(url, options);
+  }
+  let task;
+  if (String(options.method || "GET").toUpperCase() === "POST") {
+    task = save(JSON.parse(options.body));                 // simpan progres
+  } else {
+    const q = new URL(address).searchParams;               // baca progres
+    task = get(q.get("user_id"), q.get("nama_anak"));
+  }
+  const result = await withTimeout(task, ms);
+  return { json: async () => result };                     // meniru jawaban "Response"
+};
+
+// ---- Jendela login (dibuat otomatis, memakai gaya yang sudah ada di index.html) ----
+document.body.insertAdjacentHTML("beforeend", `
+<div id="md-login" class="ov hide"><div class="box" style="text-align:left">
+  <h3 style="font-size:20px">🔐 Masuk Orang Tua</h3>
+  <p class="sm" style="font-size:12px">Masuk sekali di tiap HP/tablet agar progres tersimpan di Firebase.</p>
+  <input id="lg-email" type="email" placeholder="Email" autocomplete="username">
+  <input id="lg-pass" type="password" placeholder="Kata sandi" autocomplete="current-password">
+  <div id="lg-err" class="sm hide" style="color:#e11d48"></div>
+  <button class="btn" onclick="doLogin()">Masuk</button>
+  <button class="btn g" onclick="closeLogin()">Lanjut tanpa Cloud</button>
+</div></div>`);
+
+// Tombol "Keluar akun" di dalam Pengaturan Orang Tua
+const parentBox = document.getElementById("pg-set");
+if (parentBox) {
+  parentBox.insertAdjacentHTML("beforeend",
+    `<button class="btn r" onclick="doLogout()">Keluar akun</button>`);
+}
+
+window.openLogin = () => {
+  document.getElementById("lg-err").classList.add("hide");
+  document.getElementById("md-login").classList.remove("hide");
+};
+window.closeLogin = () => document.getElementById("md-login").classList.add("hide");
+
+const loginMessage = (e) => {
+  const code = e && e.code ? e.code : "";
+  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found"))
+    return "Email atau kata sandi salah.";
+  if (code.includes("unauthorized-domain"))
+    return "Alamat situs ini belum didaftarkan di Firebase (Authorized domains).";
+  if (code.includes("invalid-api-key") || code.includes("api-key-not-valid"))
+    return "apiKey salah. Cek firebaseConfig di firebase-sync.js.";
+  return "Gagal masuk: " + (code || (e && e.message) || "tidak diketahui");
+};
+
+window.doLogin = async () => {
+  const err = document.getElementById("lg-err");
+  err.classList.add("hide");
+  try {
+    await login(document.getElementById("lg-email").value.trim(),
+                document.getElementById("lg-pass").value);
+    window.closeLogin();
+    if (window.fetchFromCloud) await window.fetchFromCloud({ showOverlay: true, replaceLocal: false });
+  } catch (e) {
+    err.textContent = loginMessage(e);
+    err.classList.remove("hide");
+  }
+};
+
+window.doLogout = async () => {
+  await logout();
+  try { isCloudReady = false; lastFetchOk = false; } catch (e) {}   // variabel milik index.html
+  if (window.setSync) window.setSync("offline", "Belum login");
+  document.getElementById("md-parent").classList.add("hide");
+  window.openLogin();
+};
+</script>
 </body>
 </html>
